@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { Buffer } from 'node:buffer';
 import type { AppEnv } from '../env';
 import { success, Errors } from '../lib/errors';
 import { serviceClient } from '../lib/supabase';
