@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WAHJ Portal — Direction A · Signature</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* DIRECTION A — "SIGNATURE"
+   The WAHJ brand, refined: near-black editorial, warm gold accent, mono details.
+   Exactly the public website's language — the portal feels like the same studio built it. */
+:root{
+  --bg:#08080a; --bg-2:#0c0c0f; --surface:#101013; --surface-2:#16161a;
+  --line:rgba(255,255,255,.085); --line-2:rgba(255,255,255,.05); --line-hi:rgba(255,255,255,.22);
+  --ink:#f5f4f1; --ink-2:#a3a2a8; --ink-3:#6b6a71; --ink-4:#48474d;
+  --accent:#d9bb8c; --e-out:cubic-bezier(.16,1,.3,1);
+  --nav-h:64px; --r:5px;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Instrument Sans',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:max(.64rem,11px);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.mono::before{content:'';display:inline-block;width:1.4rem;height:1px;background:var(--ink-4);vertical-align:middle;margin-right:.6rem}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+/* ── sidebar ── */
+.side{border-right:1px solid var(--line);background:var(--bg-2);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .brand{display:flex;align-items:center;gap:.6rem;height:var(--nav-h);padding:0 1.25rem;border-bottom:1px solid var(--line)}
+.mark{width:30px;height:30px;flex:none}
+.brand b{font-size:1rem;letter-spacing:-.02em}
+.brand span{display:block;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.22em;color:var(--ink-3)}
+.nav{padding:.9rem .8rem;flex:1;overflow-y:auto}
+.nav .group{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);padding:1rem .6rem .4rem}
+.nav a{display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;border-radius:var(--r);color:var(--ink-2);font-size:.9rem;transition:background .25s,color .25s}
+.nav a svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.4;flex:none}
+.nav a:hover{background:var(--surface);color:var(--ink)}
+.nav a.on{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.nav a.on::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--accent);margin-left:auto}
+.side .foot{border-top:1px solid var(--line);padding:.8rem}
+.live{display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;border-radius:var(--r);color:var(--ink-2);font-size:.88rem;transition:.25s}
+.live:hover{background:var(--surface);color:var(--ink)}
+.live svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.4}
+.me{display:flex;align-items:center;gap:.7rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:.6rem .7rem;margin-top:.5rem}
+.me .av{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.me b{display:block;font-size:.85rem}
+.me span{font-size:11px;color:var(--ink-3)}
+/* ── main ── */
+main{padding:2.2rem 2.6rem;max-width:1340px;width:100%;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.head h1{font-size:1.7rem}
+.head p{margin:.3rem 0 0;color:var(--ink-3);font-size:.85rem}
+.actions{display:flex;gap:.6rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.6rem 1.15rem;font-size:.85rem;transition:.3s;cursor:pointer}
+.btn.ghost{border:1px solid var(--line);color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--ink);color:var(--ink)}
+.btn.solid{background:var(--ink);border:1px solid var(--ink);color:var(--bg);font-weight:600}
+.btn.solid:hover{background:transparent;color:var(--ink)}
+.btn.gold{background:var(--accent);border:1px solid var(--accent);color:var(--bg);font-weight:600}
+.btn.gold:hover{filter:brightness(1.08)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.8rem}
+.stat{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:1.1rem 1.2rem;display:flex;gap:.9rem;align-items:center;transition:border-color .3s,transform .5s var(--e-out)}
+.stat:hover{border-color:var(--line-hi);transform:translateY(-3px)}
+.stat .ic{width:40px;height:40px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;flex:none}
+.stat .ic svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.4}
+.stat b{font-size:1.35rem;letter-spacing:-.02em}
+.stat p{margin:0;font-size:.8rem;color:var(--ink-2)}
+.stat small{font-size:11px;color:var(--ink-4)}
+.grid{display:grid;grid-template-columns:1.9fr 1fr;gap:1.2rem;margin-top:1.2rem}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:var(--r)}
+.card .ch{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--line-2)}
+.card .ch h3{font-size:.95rem}
+.card .ch a{font-size:11px;color:var(--accent);font-family:'IBM Plex Mono',monospace;letter-spacing:.1em}
+.row{display:flex;align-items:center;gap:1rem;padding:.85rem 1.25rem;border-bottom:1px solid var(--line-2);transition:background .25s}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--surface-2)}
+.row .ic{width:34px;height:34px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;flex:none}
+.row .ic svg{width:15px;height:15px;stroke:var(--ink-2);fill:none;stroke-width:1.4}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:.88rem;font-weight:500}
+.row .t span{font-size:11px;color:var(--ink-4)}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:.22rem .6rem;color:var(--ink-3);flex:none}
+.badge.gold{border-color:transparent;background:var(--accent);color:var(--bg);font-weight:600}
+.bar{width:90px;height:3px;background:var(--surface-2);border-radius:99px;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.pct{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-3);width:34px;text-align:right;flex:none}
+.dots{display:flex;gap:.35rem;margin-top:.9rem}
+.dots i{width:100%;height:34px;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;font-size:11px;color:var(--ink-4)}
+.dots i.on{border-color:var(--accent);color:var(--accent)}
+.evt{display:flex;align-items:center;gap:.7rem;padding:.7rem 1.25rem;border-bottom:1px solid var(--line-2);font-size:.83rem}
+.evt:last-child{border-bottom:0}
+.evt .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.evt .tm{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-4)}
+.act{display:flex;gap:.6rem;align-items:center;padding:.65rem 1.25rem;border-bottom:1px solid var(--line-2);font-size:.8rem;color:var(--ink-2)}
+.act:last-child{border-bottom:0}
+.act .who{width:26px;height:26px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-size:.65rem;font-weight:700;color:var(--ink-2);flex:none}
+.act .when{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-4)}
+.note{margin-top:1.4rem;border:1px dashed var(--line-hi);border-radius:var(--r);padding:1rem 1.2rem;font-size:.8rem;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 100 100"><path fill="none" stroke="#f5f4f1" stroke-width="5" stroke-linejoin="miter" d="M50 4L57 11L66.5 7L70.5 16.5L80.5 16.5L80.5 26.5L90 30.5L86 40L93 47L86 54L90 63.5L80.5 67.5L80.5 77.5L70.5 77.5L66.5 87L57 83L50 90L43 83L33.5 87L29.5 77.5L19.5 77.5L19.5 67.5L10 63.5L14 54L7 47L14 40L10 30.5L19.5 26.5L19.5 16.5L29.5 16.5L33.5 7L43 11Z"/><circle cx="50" cy="47" r="14" fill="none" stroke="#8ccdff" stroke-width="4"/><circle cx="50" cy="47" r="6" fill="#8ccdff"/></svg>
+      <div><b>WAHJ</b><span>PORTAL</span></div>
+    </div>
+    <nav class="nav">
+      <div class="group">Workspace</div>
+      <a class="on" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-4 6 4v11"/></svg>Projects</a>
+      <a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>Tasks</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M4 21V7l6-3v17M14 21V11l6-3v13"/></svg>Clients</a>
+      <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>Calendar</a>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Webmail</a>
+      <div class="group">People & Time</div>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V8M12 12l3 3"/></svg>Attendance</a>
+      <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Leave</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>Documents</a>
+      <a href="#"><svg viewBox="0 0 24 24"><path d="M6 8h12l3 4-3 4H6z"/><path d="M6 8v8"/></svg>Announcements</a>
+      <div class="group">Administration</div>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Employees</a>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4l3 2"/></svg>Audit Logs</a>
+      <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Settings</a>
+      <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>Website CMS</a>
+    </nav>
+    <div class="foot">
+      <a class="live" href="#"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4L10 14M18 13v7H4V6h7"/></svg>View Live Site</a>
+      <div class="me"><div class="av">I</div><div><b>Ibrahim Nafea</b><span>ibranafea7@gmail.com</span></div></div>
+    </div>
+  </aside>
+  <main>
+    <div class="head">
+      <div>
+        <p class="mono">Dashboard</p>
+        <h1>Good evening, Ibrahim</h1>
+        <p>Overview of the studio — everything at a glance.</p>
+      </div>
+      <div class="actions">
+        <a class="btn ghost" href="#">↗ Live Site</a>
+        <a class="btn gold" href="#">+ New Project</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg></span><div><b>8</b><p>Projects</p><small>3 active</small></div></div>
+      <div class="stat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg></span><div><b>24</b><p>Open Tasks</p><small>4 overdue</small></div></div>
+      <div class="stat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></span><div><b>1</b><p>Employee</p><small>Active</small></div></div>
+      <div class="stat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V8M12 12l3 3"/></svg></span><div><b>2</b><p>Pending Leave</p><small>Awaiting review</small></div></div>
+    </div>
+    <div class="grid">
+      <div style="display:grid;gap:1.2rem">
+        <div class="card">
+          <div class="ch"><h3>Recent Projects</h3><a href="#">VIEW ALL →</a></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-4 6 4v11"/></svg></span><div class="t"><b>Brand Film</b><span>stc · Video Editing</span></div><span class="badge gold">Featured</span><span class="bar"><i style="width:65%"></i></span><span class="pct">65%</span></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-4 6 4v11"/></svg></span><div class="t"><b>Product Launch</b><span>Qiddiya · Motion Graphics</span></div><span class="badge">Gallery</span><span class="bar"><i style="width:40%"></i></span><span class="pct">40%</span></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-4 6 4v11"/></svg></span><div class="t"><b>Exhibition Booth</b><span>Booths · Compare</span></div><span class="badge">Draft</span><span class="bar"><i style="width:25%"></i></span><span class="pct">25%</span></div>
+          <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-4 6 4v11"/></svg></span><div class="t"><b>Development Film</b><span>Real Estate · Video</span></div><span class="badge">Published</span><span class="bar"><i style="width:80%"></i></span><span class="pct">80%</span></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Deliverables — Brand Film</h3><a href="#">MANAGE →</a></div>
+          <div class="row"><div class="t"><b>Final master video</b><span>Due Oct 12</span></div><span class="badge" style="background:rgba(217,187,140,.12);border-color:transparent;color:var(--accent)">Delivered</span></div>
+          <div class="row"><div class="t"><b>Social cutdowns</b><span>Due Oct 20</span></div><span class="badge" style="background:rgba(245,158,11,.1);border-color:transparent;color:#f59e0b">In Progress</span></div>
+          <div class="row"><div class="t"><b>Color grade</b><span>Not scheduled</span></div><span class="badge">Not Started</span></div>
+        </div>
+      </div>
+      <div style="display:grid;gap:1.2rem;align-content:start">
+        <div class="card">
+          <div class="ch"><h3>Schedule</h3><a href="#">MAY →</a></div>
+          <div style="padding:0 1.25rem 1rem">
+            <div class="dots">
+              <i>11</i><i>12</i><i>13</i><i class="on">14</i><i>15</i><i>16</i><i>17</i>
+            </div>
+          </div>
+          <div class="evt"><span class="dot"></span>Daily Stand-up<span class="tm">09:30</span></div>
+          <div class="evt"><span class="dot" style="background:var(--ink-4)"></span>Client Review<span class="tm">11:00</span></div>
+          <div class="evt"><span class="dot" style="background:var(--ink-4)"></span>Render Handover<span class="tm">14:00</span></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Recent Activity</h3></div>
+          <div class="act"><span class="who">IN</span><span>published a new project</span><span class="when">2m</span></div>
+          <div class="act"><span class="who">IN</span><span>uploaded 3 media files</span><span class="when">18m</span></div>
+          <div class="act"><span class="who">SY</span><span>approved a leave request</span><span class="when">1h</span></div>
+          <div class="act"><span class="who">IN</span><span>updated company settings</span><span class="when">3h</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Direction A — "Signature": the public website's exact design language applied to the portal. Near-black editorial surfaces, warm gold as the single accent, mono details, 5px radii, pill buttons. The portal and the site read as one studio identity.</p>
+  </main>
+</div>
+</body>
+</html>

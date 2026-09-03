@@ -1,0 +1,30 @@
+// PUBLIC WEBSITE deployment (separate from the admin/CMS worker).
+// Serves ONLY the public WAHJ website + the public read-only content endpoint.
+// Deploy with: npm run deploy:site
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wahj-website",
+  "main": "worker/site.ts",
+  "compatibility_date": "2024-07-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist-site",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "vars": {
+    "DEPLOYMENT_ROLE": "site",
+    "APP_URL": "https://wahj.studio",
+    "SITE_URL": "https://wahj.studio",
+    "ENVIRONMENT": "production",
+    "ALLOWED_ORIGINS": "https://wahj.studio"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+  // SECRETS (set with: npx wrangler secret put <NAME> -c wrangler.site.jsonc):
+  //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+  // (read-only use: site_content + site_previews snapshots)
+}

@@ -1,0 +1,87 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Env } from '../env';
+import { loadAccessToken, googleApi } from '../integrations/google';
+
+/**
+ * Pushes an internal calendar event into a user's selected Google Calendar,
+ * including attendee emails (Google sends the invitations) and a reminder.
+ * Uses the user's stored, encrypted OAuth tokens; refreshes them if expired.
+ * Never throws - failures are recorded on the target row.
+ */
+export async function pushEventToGoogle(
+  env: Env,
+  db: SupabaseClient,
+  userId: string,
+  event: {
+    id?: string;
+    title: string;
+    description: string | null;
+    start_at: string;
+    end_at: string | null;
+    all_day: boolean;
+    location: string | null;
+  },
+  opts: { attendeeEmails: string[]; reminderMinutes: number; table: 'events' | 'attendees'; rowId: string },
+): Promise<{ ok: boolean; googleEventId?: string; error?: string }> {
+  try {
+    const { data: conn } = await db
+      .from('google_calendar_connections')
+      .select('access_token_enc, refresh_token_enc, access_token_expires_at, selected_calendar_id, sync_enabled, user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (!conn) return { ok: false, error: 'not_connected' };
+    const row = conn as unknown as {
+      access_token_enc: string;
+      refresh_token_enc: string | null;
+      access_token_expires_at: string | null;
+      selected_calendar_id: string | null;
+      sync_enabled: boolean;
+      user_id: string;
+    };
+    if (!row.sync_enabled || !row.selected_calendar_id) return { ok: false, error: 'sync_disabled' };
+
+    const { token, refreshed } = await loadAccessToken(env, row);
+    if (refreshed) {
+      await db
+        .from('google_calendar_connections')
+        .update({ access_token_enc: refreshed.accessTokenEnc, access_token_expires_at: refreshed.expiresAt.toISOString() })
+        .eq('user_id', row.user_id);
+    }
+
+    const endAt = event.end_at ?? new Date(new Date(event.start_at).getTime() + 3600_000).toISOString();
+    const googleEvent = await googleApi.createEvent(env, token, row.selected_calendar_id, {
+      summary: event.title,
+      description: event.description ?? undefined,
+      location: event.location ?? undefined,
+      ...(opts.attendeeEmails.length > 0 ? { attendees: opts.attendeeEmails.map((email) => ({ email })) } : {}),
+      reminders: {
+        useDefault: false,
+        overrides: [{ method: 'popup', minutes: opts.reminderMinutes }, { method: 'email', minutes: opts.reminderMinutes }],
+      },
+      start: event.all_day ? { date: event.start_at.slice(0, 10) } : { dateTime: event.start_at },
+      end: event.all_day ? { date: endAt.slice(0, 10) } : { dateTime: endAt },
+    });
+
+    if (!googleEvent) return { ok: false, error: 'google_rejected' };
+
+    if (opts.table === 'events') {
+      await db
+        .from('calendar_events')
+        .update({ google_event_id: googleEvent.id, google_calendar_id: row.selected_calendar_id, last_synced_at: new Date().toISOString() })
+        .eq('id', opts.rowId);
+    } else {
+      await db
+        .from('calendar_event_attendees')
+        .update({ google_event_id: googleEvent.id, google_calendar_id: row.selected_calendar_id, google_push_error: null })
+        .eq('id', opts.rowId);
+    }
+    return { ok: true, googleEventId: googleEvent.id };
+  } catch (err) {
+    const message = String(err).includes('REAUTH_REQUIRED') ? 'reauth_required' : String(err).slice(0, 200);
+    console.error('[google-push]', message);
+    if (opts.table === 'attendees') {
+      await db.from('calendar_event_attendees').update({ google_push_error: message }).eq('id', opts.rowId);
+    }
+    return { ok: false, error: message };
+  }
+}

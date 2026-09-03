@@ -1,0 +1,45 @@
+// Cloudflare Workers configuration.
+// Production is the top-level config; staging uses [env.staging].
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wahj-platform",
+  "main": "worker/index.ts",
+  "compatibility_date": "2024-07-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "vars": {
+    "DEPLOYMENT_ROLE": "admin",
+    "APP_URL": "https://wahj.studio",
+    "ENVIRONMENT": "production",
+    "ALLOWED_ORIGINS": "https://wahj.studio",
+    "GOOGLE_REDIRECT_URI": "https://wahj.studio/api/integrations/google/callback"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "env": {
+    "staging": {
+      "name": "wahj-platform-staging",
+      "vars": {
+        "APP_URL": "https://staging.wahj.studio",
+        "ENVIRONMENT": "staging",
+        "ALLOWED_ORIGINS": "https://staging.wahj.studio,http://localhost:5173",
+        "GOOGLE_REDIRECT_URI": "https://staging.wahj.studio/api/integrations/google/callback"
+      }
+    }
+  }
+  // SECRETS (set with: npx wrangler secret put <NAME>):
+  //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+  //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+  //   TOKEN_ENCRYPTION_KEY (32-byte base64), COOKIE_SECRET,
+  //   RESEND_API_KEY (optional), EMAIL_FROM (optional)
+}

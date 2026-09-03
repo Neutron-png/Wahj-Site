@@ -1,0 +1,56 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ── ADMIN / CMS deployment ────────────────────────────────────────────────
+  # Deploys when the admin app or the shared worker/API changes.
+  admin:
+    name: Admin / CMS (admin-domain.com)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Quality gates
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run test
+          npm run security:check
+      - name: Build admin app
+        run: npm run build
+      - name: Deploy admin worker
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # ── PUBLIC WEBSITE deployment ─────────────────────────────────────────────
+  # Deploys when the public site bundle or the public worker changes.
+  # Independent of the admin job: a docs-only change deploys neither,
+  # an admin-only change deploys only admin, etc.
+  site:
+    name: Public Website (public-domain.com)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build public site bundle
+        run: npm run build:site
+      - name: Deploy public worker
+        run: npx wrangler deploy -c wrangler.site.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

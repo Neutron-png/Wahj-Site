@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   WAHJ PORTAL — "Blueprint, composed" (F3)
+   Fine grid paper, hairline structure, cyan system ink, gold approvals.
+   Single committed dark theme. The public website keeps its own identity.
+   ========================================================================== */
+
+@layer base {
+  :root {
+    /* paper + surfaces */
+    --bg: #09090c;
+    --surface: #0e0e12;
+    --surface-2: #121218;
+    --line: rgba(255, 255, 255, 0.07);
+    --line2: rgba(255, 255, 255, 0.045);
+    --line-hi: rgba(255, 255, 255, 0.2);
+    --grid: rgba(255, 255, 255, 0.028);
+    /* ink */
+    --ink: #ecebe7;
+    --ink-2: #9a98a0;
+    --ink-3: #65636b;
+    --ink-4: #403f45;
+    /* accents */
+    --cyan: #9cc8ff;          /* system ink — interactive, in-motion */
+    --gold: #d9bb8c;          /* approvals — delivered, published */
+    --warm: #d9bb8c;
+    /* shadcn-style bridge */
+    --background: 240 9% 4%;
+    --foreground: 60 6% 93%;
+    --card: 240 7% 7%;
+    --card-foreground: 60 6% 93%;
+    --popover: 240 7% 8%;
+    --popover-foreground: 60 6% 93%;
+    --primary: 60 6% 93%;
+    --primary-foreground: 240 9% 4%;
+    --secondary: 240 5% 11%;
+    --secondary-foreground: 60 6% 93%;
+    --muted: 240 5% 11%;
+    --muted-foreground: 248 4% 55%;
+    --accent: 214 100% 80%;
+    --accent-foreground: 240 9% 4%;
+    --destructive: 0 62% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --success: 145 45% 62%;
+    --success-foreground: 240 9% 4%;
+    --warning: 40 70% 68%;
+    --warning-foreground: 240 9% 4%;
+    --border: rgba(255, 255, 255, 0.07);
+    --input: rgba(255, 255, 255, 0.07);
+    --ring: 214 100% 80%;
+    --radius: 3px;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--ink);
+    @apply font-sans antialiased;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  ::selection {
+    background: rgba(156, 200, 255, 0.25);
+    color: #fff;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 3vw, 2.2rem);
+  }
+  .wrap { @apply container-page; }
+  .mono-label {
+    font-family: var(--f-mono, 'IBM Plex Mono', monospace);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .eyebrow { @apply mono-label; }
+  .lede {
+    color: var(--ink-2);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    max-width: 60ch;
+  }
+  .ar { font-family: 'Noto Kufi Arabic', sans-serif; }
+  .rule { height: 1px; background: linear-gradient(90deg, var(--line-hi), var(--line) 40%, transparent); }
+  .gold { color: var(--gold); }
+}

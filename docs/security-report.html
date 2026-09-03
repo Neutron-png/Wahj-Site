@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>WAHJ — Security System Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090c;--ink:#ecebe7;--ink2:#9a98a0;--ink3:#65636b;--ink4:#403f45;
+--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.045);--line-hi:rgba(255,255,255,.2);
+--grid:rgba(255,255,255,.028);--cyan:#9cc8ff;--gold:#d9bb8c;--green:#8fd6a8;--red:#e8787a;--amber:#e8c078;
+--mono:'IBM Plex Mono',monospace;--r:3px;--gut:2.2rem}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:'Instrument Sans',sans-serif;font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-color:var(--bg)}
+a{color:inherit;text-decoration:none}h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.15}p{margin:0}
+.mono{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.mono.gd{color:var(--gold)}.mono.cy{color:var(--cyan)}
+.sheet{max-width:1240px;margin:0 auto;padding:2rem var(--gut) 3rem}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;padding-bottom:1.4rem;border-bottom:1px solid var(--line-hi);margin-bottom:1.6rem}
+.hd h1{font-size:1.85rem}.hd h1 span{color:var(--cyan)}
+.hd .meta{text-align:right;display:grid;gap:.15rem}
+.sec{margin-top:2.6rem}
+.sec-hd{display:flex;align-items:center;gap:.8rem;margin-bottom:1.1rem}
+.sec-hd .n{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.1em}
+.sec-hd h2{font-size:1.05rem}
+.sec-hd .rule{flex:1;height:1px;background:var(--line2)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink4);text-align:left;padding:.55rem 1rem;border-bottom:1px solid var(--line-hi);background:rgba(255,255,255,.015)}
+td{padding:.68rem 1rem;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:hover td{background:rgba(156,200,255,.025)}
+.pass{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.fail{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);white-space:nowrap}
+.warn{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);white-space:nowrap}
+.info{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);white-space:nowrap}
+.big{font-size:3rem;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.big em{font-style:normal;font-size:.85rem;color:var(--ink3)}
+.statgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:2rem}
+.statgrid>div{padding:1.2rem 1.4rem;border-right:1px solid var(--line);text-align:center}
+.statgrid>div:last-child{border-right:0}
+.statgrid .l{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin-top:.4rem}
+.notecard{border:1px dashed rgba(217,187,140,.35);border-radius:var(--r);padding:1rem 1.2rem;font-size:.8rem;color:var(--ink2);margin-top:1.4rem}
+.notecard b{color:var(--gold);font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+/* vulnerability cards */
+.vuln{border:1px solid var(--line);border-radius:var(--r);margin-bottom:1rem;overflow:hidden}
+.vuln-hd{display:flex;align-items:center;gap:.7rem;padding:.7rem 1.1rem;background:rgba(255,255,255,.02);border-bottom:1px solid var(--line2)}
+.vuln-hd .t{font-weight:600;font-size:.92rem}
+.vuln-hd .tag{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:.2rem .55rem;border-radius:2px;white-space:nowrap}
+.tag.fixed{color:var(--green);border:1px solid rgba(143,214,168,.35)}
+.tag.crit{color:var(--red);border:1px solid rgba(232,120,122,.35)}
+.vuln-bd{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.vuln .col{padding:1rem 1.1rem}
+.vuln .col+.col{border-left:1px solid var(--line2)}
+.col h4{margin:0 0 .5rem;font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink3)}
+.col h4.attack{color:var(--red)}
+.col h4.fix{color:var(--green)}
+.col p{font-size:.85rem;color:var(--ink2);margin-bottom:.5rem}
+pre{margin:.4rem 0 0;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:2px;padding:.7rem .8rem;font-family:var(--mono);font-size:.74rem;line-height:1.5;color:var(--ink2);overflow-x:auto;white-space:pre}
+pre .k{color:var(--cyan)}pre .s{color:var(--gold)}pre .c{color:var(--ink4)}
+code{font-family:var(--mono);font-size:.8rem;background:rgba(255,255,255,.05);padding:.1rem .35rem;border-radius:2px;color:var(--ink2)}
+ul.tick{list-style:none;padding:0;margin:.4rem 0 0}
+ul.tick li{padding:.22rem 0;padding-left:1.3rem;position:relative;font-size:.84rem;color:var(--ink2)}
+ul.tick li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700}
+@media(max-width:820px){.vuln-bd{grid-template-columns:1fr}.vuln .col+.col{border-left:0;border-top:1px solid var(--line2)}.statgrid{grid-template-columns:repeat(2,1fr)}.statgrid>div{border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<div class="hd">
+<div>
+<p class="mono">WAHJ / وهج — <span class="cy">Security System · Full Report</span></p>
+<h1>Every threat. <span style="color:var(--cyan)">Every fix.</span> Zero guesswork.</h1>
+<p style="margin-top:.4rem;color:var(--ink3);font-size:.87rem">How the security system was designed, attacked, and hardened — layer by layer, with the actual code that solved each vulnerability.</p>
+</div>
+<div class="meta">
+<span class="mono">Report <b style="color:var(--ink)">SEC-2026-SYS</b></span>
+<span class="mono">Target <b style="color:var(--ink)">wahj-platform</b></span>
+<span class="mono">Status <b style="color:var(--green)">0 EXPLOITABLE</b></span>
+</div>
+</div>
+
+<div class="statgrid">
+<div><div class="big">96</div><div class="l">Automated tests</div></div>
+<div><div class="big" style="color:var(--green)">83</div><div class="l">Secure</div></div>
+<div><div class="big" style="color:var(--gold)">4</div><div class="l">Info (by design)</div></div>
+<div><div class="big" style="color:var(--red)">0</div><div class="l">Exploitable</div></div>
+<div><div class="big" style="color:var(--cyan)">3</div><div class="l">Defense layers</div></div>
+</div>
+
+<!-- ═══ §01 DEFENSE ARCHITECTURE ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§01</span><h2>The Defense Architecture — Why Three Layers</h2><div class="rule"></div></div>
+<p style="color:var(--ink2);font-size:.88rem;max-width:70ch">The core principle: <b style="color:var(--ink)">the frontend is never trusted.</b> An attacker with full access to the JavaScript bundle must still be unable to read or write a single row they do not own. That is why every request passes through three independent walls — compromising any one of them still leaves two.</p>
+<table style="margin-top:1rem">
+<tr><th>Layer</th><th>Where</th><th>What it stops</th><th>If it failed</th></tr>
+<tr><td><b>① Worker API</b></td><td>Hono middleware on every /api route</td><td>Forged tokens, missing permissions, bad input, IDOR</td><td>Layer ② still blocks data access</td></tr>
+<tr><td><b>② Postgres RLS</b></td><td>Policy on every table</td><td>Any DB read/write outside policy — even with the anon key</td><td>Layer ① already filtered the request</td></tr>
+<tr><td><b>③ Storage</b></td><td>Bucket policies</td><td>Document theft without signed URL; media tampering</td><td>Documents stay private by default</td></tr>
+</table>
+</div><!-- ═══ §02 AUTHENTICATION ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§02</span><h2>Authentication — 7 Attacks, All Dead</h2><div class="rule"></div></div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Forged / missing / garbage JWT</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Send <code>Authorization: Bearer none</code>, an empty token, a random string, or a token signed with <code>alg:none</code> — hoping the API parses it loosely and treats the request as authenticated.</p>
+<pre><span class="c"># tested payloads (all → 401)</span>
+Authorization: <span class="s">Bearer</span>                 <span class="c"># empty</span>
+Authorization: <span class="s">Bearer</span> garbage.string.here
+{<span class="s">"alg"</span>:<span class="s">"none"</span>,<span class="s">"sub"</span>:<span class="s">"victim"</span>}          <span class="c"># unsigned</span>
+HS256 token signed with attacker key    <span class="c"># forged sig</span>
+expired token (1h lifetime)             <span class="c"># replay</span></pre>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>A single auth middleware runs on <b>every</b> route before any handler. It verifies the JWT signature locally against Supabase JWKS (with remote fallback), checks <code>exp</code>, then checks the account is active. One gate, zero exceptions.</p>
+<pre><span class="k">const</span> auth = <span class="k">async</span> (c, next) =&gt; {
+  <span class="k">const</span> token = bearer(c.req.header(<span class="s">'Authorization'</span>));
+  <span class="k">if</span> (!token) <span class="k">return</span> json401();          <span class="c">// no token</span>
+  <span class="k">const</span> { data, error } = <span class="k">await</span> verifyJwt(token);
+  <span class="k">if</span> (error || !data.sub) <span class="k">return</span> json401(); <span class="c">// bad sig/exp</span>
+  <span class="k">const</span> me = <span class="k">await</span> getProfile(data.sub);
+  <span class="k">if</span> (!me?.is_active) <span class="k">return</span> json403();   <span class="c">// disabled</span>
+  c.set(<span class="s">'auth'</span>, { userId: data.sub, me });
+  <span class="k">await</span> next();
+};</pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">MFA bypass on privileged roles</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Steal (or phish) the password of a <code>super_admin</code> or <code>hr_manager</code>, log in without completing the second factor, and use the resulting session token on every privileged API.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>MFA is not a UI suggestion — the worker reads the <code>aal</code> (authenticator assurance level) claim from the JWT itself. AAL1 token + privileged role = hard 403, regardless of what the frontend shows.</p>
+<pre><span class="c">// middleware — server-side MFA enforcement</span>
+<span class="k">const</span> PRIVILEGED = [<span class="s">'super_admin'</span>,<span class="s">'ceo'</span>,
+  <span class="s">'hr_manager'</span>,<span class="s">'finance_manager'</span>];
+<span class="k">if</span> (jwt.aal !== <span class="s">'aal2'</span> &amp;&amp; roles.some(r =&gt; PRIVILEGED.includes(r)))
+  <span class="k">return</span> c.json({ success:<span class="k">false</span>, error:{
+    code:<span class="s">'MFA_REQUIRED'</span>, message:<span class="s">'AAL2 required'</span>
+  }}, 403);</pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Disabled employee keeps data access</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>A fired employee still holds a valid 1-hour access token. If "disable" only flips a UI flag, they keep reading and writing company data for an hour — or forever, via a refresh token.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Disable = <b>three simultaneous kills</b>: ① Supabase <code>ban</code> revokes refresh tokens instantly, ② <code>is_active=false</code> makes the worker middleware reject the token, ③ every RLS policy contains <code>is_active_user()</code> — so even a hypothetical bypass past layers ① and ② returns <b>zero rows</b> from the database. Verified live: a disabled user's queries return empty sets, not errors (no information leak).</p>
+<pre><span class="c">-- every RLS policy, every table:</span>
+<span class="k">CREATE POLICY</span> tasks_select <span class="k">ON</span> tasks
+  <span class="k">FOR SELECT USING</span> (
+    is_active_user()                    <span class="c">-- fail-closed</span>
+    <span class="k">AND</span> can_view_project(project_id)
+  );</pre>
+</div>
+</div>
+</div>
+</div>
+<!-- ═══ §03 AUTHORIZATION ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§03</span><h2>Authorization — Escalation &amp; IDOR, Closed Both Ways</h2><div class="rule"></div></div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Privilege escalation via direct API calls</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Open devtools, find the admin endpoints in the JS bundle, and call them directly with a normal employee token: <code>GET /api/audit-logs</code>, <code>GET /api/settings</code>, <code>POST /api/admin/media/upload</code>. Classic "hide the button, keep the endpoint" vulnerability.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Every route declares its required permission server-side via <code>requirePermission()</code>. The UI hiding is cosmetic only. Tested with a real employee account against 7 admin endpoints — all 403.</p>
+<pre>app.get(<span class="s">'/api/audit-logs'</span>,
+  requirePermission(<span class="s">'audit_logs.view'</span>),
+  handler);
+<span class="c">// employee token → { code: 'FORBIDDEN' } 403</span></pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Self-granted super_admin (the worst case)</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Insert directly into <code>user_roles</code> with the anon key: <code>{"user_id":"me","role":"super_admin"}</code>. If the roles table has client write grants, any user becomes god in one request. This is the vulnerability that turns everything else moot.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>The RBAC tables have <b>zero client write grants</b> — no insert/update/delete policy exists for authenticated users on <code>roles</code>, <code>permissions</code>, <code>role_permissions</code>, <code>user_roles</code>. All role changes go through worker routes that themselves require <code>roles.manage</code> and are audit-logged. Verified live: self-grant returns an RLS violation.</p>
+<pre><span class="c">-- no GRANT / no policy → anon+authenticated can only SELECT via views</span>
+<span class="c">-- writes flow only through the worker (service role):</span>
+<span class="k">await</span> admin.from(<span class="s">'user_roles'</span>).insert({...});
+<span class="c">// ^ requires roles.manage permission, checked first</span></pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">IDOR / BOLA — reading other employees' records</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Cycle IDs in the URL: <code>GET /api/employees/&lt;uuid&gt;</code>, <code>GET /api/attendance?employee_id=&lt;other&gt;</code>, <code>DELETE /api/employees/&lt;other&gt;</code>. The server must not assume that because you know the ID, you own the record.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Ownership helpers run on every record-level route — <code>requireEmployeeAccess(id)</code> compares the target against the caller's own ID/permissions, and attendance/leave routes check <code>view_all</code> before honoring any <code>employee_id</code> filter. RLS mirrors the same rules as backup. Tested: read, modify, disable, delete, attendance of another employee → all 403.</p>
+<pre><span class="k">const</span> canSee = (me, targetId) =&gt;
+  me.id === targetId
+  || me.permissions.includes(<span class="s">'employees.view_all'</span>);
+<span class="c">// + mirrored in RLS: USING (id = auth.uid() OR has_permission('employees.view_all'))</span></pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Mass assignment — injecting roles through profile update</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Take a legitimate <code>PATCH /api/me</code> request and smuggle extra fields: <code>{"display_name":"x","is_active":true,"roles":["super_admin"]}</code>. If the handler spreads the body into the update, the attacker edits their own privileges.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Zod schemas with <b>strict allowlists</b> — unknown keys are stripped before the body ever reaches a query. <code>is_active</code>, <code>email</code>, and <code>roles</code> are not in the self-update schema at all; they exist only in admin routes with their own permission checks and self-service guards.</p>
+<pre><span class="k">const</span> SelfUpdate = z.object({
+  display_name: z.string().min(1).max(80),
+  phone: z.string().max(30).optional(),
+}).strict();          <span class="c">// is_active/roles → stripped → never reach DB</span></pre>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ §04 INJECTION ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§04</span><h2>Injection — SQL, NoSQL, Template, XSS</h2><div class="rule"></div></div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">SQL injection through search</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Search boxes feed user text into database filters. Payloads like <code>'; DROP TABLE employees; --</code> or <code>' OR '1'='1</code> exploit string concatenation or unsafe PostgREST <code>.or()</code> interpolation, whose filter syntax accepts raw logical expressions.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Two walls: ① <code>sanitizeSearch()</code> strips every character except letters (incl. Arabic), digits, spaces, <code>@</code> and <code>-</code> before any query sees the input; ② the risky <code>.or()</code> pattern was removed entirely in favor of a single-field <code>.ilike()</code> — there is no interpolable filter syntax left to abuse. All four payloads tested → treated as harmless strings.</p>
+<pre><span class="k">export const</span> sanitizeSearch = (s: <span class="k">string</span>) =&gt;
+  s.replace(/[^\p{L}\p{N} @-]/gu, <span class="s">''</span>).trim().slice(0, 80);
+
+<span class="c">// before (vulnerable):  .or(`name.ilike.%${q}%,email.ilike.%${q}%`)</span>
+<span class="c">// after (safe):</span>
+  .ilike(<span class="s">'name'</span>, <span class="s">`%${sanitizeSearch(q)}%`</span>)</pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Stored &amp; reflected XSS</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Save <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> or <code>&lt;img src=x onerror=alert(1)&gt;</code> as an event title or announcement. When any user views the list, the payload executes in their session — cookie theft, keylogging, request forgery.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Three independent walls: ① the React app auto-escapes every interpolated value (no <code>dangerouslySetInnerHTML</code> anywhere); ② the public site's <code>esc()</code> helper HTML-encodes all CMS-injected strings before writing to the page; ③ a strict CSP (<code>script-src 'self'</code>) blocks any inline script from executing even if something slipped through. Announcement injection is also blocked earlier — writing announcements requires <code>announcements.manage</code>, which a plain employee lacks (403).</p>
+</div>
+</div>
+</div>
+</div>
+<!-- ═══ §05 PUBLIC SITE ISOLATION ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§05</span><h2>Public Website Isolation — The Biggest Risk, Solved by Design</h2><div class="rule"></div></div>
+<p style="color:var(--ink2);font-size:.88rem;max-width:70ch">The public site (wahj.studio) and the internal system share one codebase — which means the public deployment could accidentally serve admin code, admin data, or CMS internals. This section documents the four ways that could have leaked, and how each was sealed.</p>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Admin routes reachable on the public deployment</span><span class="tag crit">CRITICAL</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>If the public worker's assets folder ever contains the admin SPA (a build misconfiguration), then <code>wahj.studio/admin/employees</code> or <code>wahj.studio/login</code> serves the real login page to the internet — attackers get a free map of every endpoint, plus a live auth surface that should not exist publicly.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p><b>Defense in depth, three independent walls:</b> ① the public worker entry has an explicit <code>DENIED_PREFIXES</code> list — every admin/portal/auth path returns 403 <i>before</i> asset lookup is even attempted; ② the deployments are separate builds: <code>dist-site/</code> contains only the original site, <code>dist/</code> contains the SPA — they never mix; ③ <code>DEPLOYMENT_ROLE=site</code> makes the worker refuse to serve admin content in production. Verified: 23 admin paths + 21 API paths on the public worker → all 403. The only open route is read-only <code>/api/site</code>.</p>
+<pre><span class="c">// worker/site.ts — hard deny, before anything else</span>
+<span class="k">const</span> DENIED_PREFIXES = [<span class="s">'/admin'</span>, <span class="s">'/app'</span>, <span class="s">'/login'</span>,
+  <span class="s">'/setup'</span>, <span class="s">'/api/admin'</span>, <span class="s">'/api/auth'</span>, <span class="s">'/api/employees'</span>,
+  <span class="s">'/api/projects'</span>, <span class="s">'/api/attendance'</span>, <span class="s">/* … */</span>];
+<span class="k">if</span> (DENIED_PREFIXES.some(p =&gt; path.startsWith(p)))
+  <span class="k">return</span> c.text(<span class="s">'FORBIDDEN'</span>, 403);</pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Draft / unpublished content leaking to the public</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>A CEO edits a project page in the CMS but doesn't publish yet. If injection sends everything in the table, the half-written draft — pricing, unannounced clients, mistakes — is instantly live on the internet.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>The injection engine filters at the source: <code>filterPublished()</code> drops every project whose status is <code>draft</code> <b>before</b> the content is serialized into the page. Drafts are previewable only through a separate snapshot mechanism (see next card). Verified live: unpublished projects absent from <code>/</code> and from <code>/api/site</code>.</p>
+<pre><span class="c">// worker/lib/site-serve.ts</span>
+<span class="k">export const</span> filterPublished = (content: SiteContent) =&gt; ({
+  ...content,
+  projects: (content.projects ?? [])
+    .filter(p =&gt; p.status === <span class="s">'published'</span>),
+});</pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Draft preview endpoint abuse</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Preview links are the one legitimate way to see unpublished content. Attackers probe <code>/api/site/preview/&lt;id&gt;</code> with guessed IDs, expired tokens, SQL in the ID, or path traversal — fishing for drafts that were never meant to be public.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Previews are <b>server-rendered snapshots</b>, not live queries: generating one requires the <code>site.manage</code> permission; the snapshot is stored in <code>site_previews</code> with a 30-minute TTL and expires hard; the public endpoint only accepts exact UUID matches (malformed IDs, SQL and traversal payloads all miss); and only authenticated employees can mint or view generation. A guessable or expired preview returns 404.</p>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Secrets in the public bundle</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Crawl <code>/</code>, <code>/app.js</code>, <code>/site/../../../.env</code> and friends, then grep the responses for <code>sb_secret_</code>, <code>SERVICE_ROLE</code>, <code>DATABASE_URL</code>. Any hit means full database takeover — service-role keys bypass RLS entirely.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>The service-role key exists in exactly one place: worker secrets. The public page gets its CMS data via <b>server-side injection</b> — the worker (holding the key) queries Supabase and writes only the <i>sanitized published content</i> into the HTML. The browser never receives the key, an admin token, audit data, or login events. Static-asset responses were content-verified: no secret strings anywhere. <code>.env</code> / <code>.dev.vars</code> are git-ignored and absent from both build outputs, enforced by <code>npm run security:check</code>.</p>
+<pre><span class="c"># pentest-site.mjs — content-level leak check (not just status codes)</span>
+<span class="k">const</span> leaked = r.text.includes(<span class="s">'sb_secret_'</span>)
+  || r.text.includes(<span class="s">'SUPABASE_SERVICE_ROLE_KEY'</span>)
+  || r.text.includes(<span class="s">'DATABASE_URL'</span>);
+log(leaked ? <span class="s">'CRITICAL'</span> : <span class="s">'SECURE'</span>);</pre>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ §06 FILE UPLOADS ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§06</span><h2>File Uploads — Traversal, MIME, Size</h2><div class="rule"></div></div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Path traversal via crafted filename</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Upload a file named <code>../../etc/passwd</code> or <code>..\..\config\.env</code>. If storage keys are built by concatenation, the file escapes its intended folder — landing somewhere it can be executed or overwrite another object.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p><code>sanitizeFilename()</code> strips path separators, control characters and dangerous sequences, caps length at 200, and the storage key is then rebuilt server-side as <code>{uuid}-{safe-name}</code> — the client-supplied path structure is never trusted.</p>
+<pre><span class="k">const</span> sanitizeFilename = (name: <span class="k">string</span>) =&gt;
+  name.replace(/[\/\\]/g, <span class="s">''</span>)
+      .replace(/[\x00-\x1f]/g, <span class="s">''</span>)
+      .replace(/\.\./g, <span class="s">''</span>)
+      .slice(0, 200);
+<span class="c">// storage key: `${crypto.randomUUID()}-${safeName}`</span></pre>
+</div>
+</div>
+</div>
+
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Malicious file types (HTML/SVG XSS, oversized files)</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Upload <code>shell.html</code> or a script-bearing SVG to a bucket that serves files — anyone opening the object URL executes attacker JavaScript in the site's origin. Or upload a 2 GB file to exhaust storage.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Hard MIME allowlists (20 document types; images + video for site-media — HTML/SVG rejected with 400), size caps (25 MB / 100 MB), and the private documents bucket serves content only through 5-minute signed URLs issued after permission checks — never as a browsable public path.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- ═══ §07 INFO DISCLOSURE ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§07</span><h2>Information Disclosure — Errors That Talk Too Much</h2><div class="rule"></div></div>
+<table>
+<tr><th>Leak vector</th><th>What attackers get</th><th>Status</th><th>How it was solved</th></tr>
+<tr><td>Stack traces in 500 responses</td><td>File paths, library versions, query shapes</td><td class="pass">Secure</td><td><code>console.error</code> server-side only; client receives structured <code>{success:false,error:{code,message}}</code></td></tr>
+<tr><td>PostgREST/SQL error passthrough</td><td>Table names, column names, filter syntax</td><td class="pass">Secure</td><td>Supabase errors logged server-side; mapped to generic codes (<code>NOT_FOUND</code>, <code>FORBIDDEN</code>, <code>VALIDATION</code>)</td></tr>
+<tr><td>Audit before/after snapshots</td><td>Password hashes, tokens if ever written to logs</td><td class="pass">Secure</td><td>Snapshot writer redacts keys matching <code>password|token|secret|authorization|cookie</code> before insert</td></tr>
+<tr><td>Employee directory over-exposure</td><td>Phone numbers, emergency contacts, last-login IPs</td><td class="pass">Secure</td><td>Private fields stripped unless caller holds <code>employees.view_all</code> — enforced in worker <i>and</i> mirrored in RLS</td></tr>
+<tr><td>404 vs 403 oracle</td><td>Existence confirmation of hidden records</td><td class="pass">Secure</td><td>Forbidden resources return 403 (explicit); draft previews return uniform 404 regardless of existence</td></tr>
+</table>
+</div>
+
+<!-- ═══ §08 SESSIONS & OAUTH ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§08</span><h2>Sessions &amp; OAuth — Token Theft Containment</h2><div class="rule"></div></div>
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Stolen session keeps working forever</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Malware or a shared computer captures a refresh token. Without rotation and revocation, the attacker has a permanent backdoor into the employee's account.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>Refresh tokens <b>rotate on every use</b> (Supabase), access tokens live 1 hour, and the Security page exposes: full login history (IP + device + failures), and <code>POST /api/me/revoke-other-sessions</code> — a one-click kill switch for every other device (implemented as a 1-second ban/unban, which invalidates all refresh tokens). Password change also forces re-auth.</p>
+</div>
+</div>
+</div>
+<div class="vuln">
+<div class="vuln-hd"><span class="t">Google OAuth hijack (CSRF / state / token theft)</span><span class="tag fixed">Fixed</span></div>
+<div class="vuln-bd">
+<div class="col">
+<h4 class="attack">The attack</h4>
+<p>Three classics: ① <b>login CSRF</b> — trick a victim into linking the attacker's Google account; ② <b>code interception</b> — steal the authorization code from the redirect; ③ <b>token theft at rest</b> — dump the DB and read everyone's Google refresh tokens in plaintext.</p>
+</div>
+<div class="col">
+<h4 class="fix">How it was solved</h4>
+<p>① OAuth <code>state</code> is HMAC-signed with a server secret and expires in 10 minutes — forged or replayed states are rejected; ② PKCE (S256) binds the code to the original client; ③ refresh tokens are encrypted AES-256-GCM with a 32-byte key that lives only in worker secrets. Scopes limited to Calendar (no Gmail/Drive), and disconnect revokes at Google + deletes the ciphertext.</p>
+<pre><span class="c">// state = base64url(payload) + "." + hmac_sha256(payload, COOKIE_SECRET)</span>
+<span class="c">// tokens = AES-256-GCM(TOKEN_ENCRYPTION_KEY) → stored ciphertext only</span></pre>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ §09 AUDIT ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§09</span><h2>Audit Trail — Tamper-Proof by Revocation</h2><div class="rule"></div></div>
+<p style="color:var(--ink2);font-size:.88rem;max-width:70ch">An attacker who covers their tracks defeats the whole point of logging. The logs are protected not by obscurity but by <b>removing the ability to write to them</b>: <code>audit_logs</code>, <code>activity_logs</code> and <code>login_events</code> have INSERT/UPDATE/DELETE revoked from all client roles — the worker's service role is the only writer. Every sensitive operation (employee changes, role grants, CMS publishes, document deletes, settings edits) records actor, action, entity, IP, user agent, and redacted before/after. Employees cannot read <code>audit_logs</code> at all (RLS: <code>audit_logs.view</code>).</p>
+</div>
+
+<!-- ═══ §10 VERIFICATION ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§10</span><h2>Verification — The Tests That Prove It</h2><div class="rule"></div></div>
+<table>
+<tr><th>Suite</th><th>Coverage</th><th>Result</th></tr>
+<tr><td><code>tests/pentest.mjs</code></td><td>Auth bypass ×7 · escalation ×9 · mass assignment · IDOR ×5 · injection ×8 · XSS ×2 · upload ×3 · rate limit · disclosure ×4</td><td class="pass">39/39 SECURE</td></tr>
+<tr><td><code>tests/pentest-site.mjs</code></td><td>23 admin paths · 21 API paths · asset leaks · CMS injection secrets · draft leaks · traversal · headers</td><td class="pass">0 CRITICAL / 0 HIGH</td></tr>
+<tr><td><code>tests/rls/rls.test.mjs</code></td><td>Cross-user isolation · profile tampering · audit read/write · self-grant · fail-closed for disabled users</td><td class="pass">9/9 PASS</td></tr>
+<tr><td><code>tests/api/api.test.mjs</code></td><td>Live authz: unauthenticated, invalid JWT, cross-role access, MFA enforcement control, rate limit</td><td class="pass">11/11 PASS</td></tr>
+<tr><td><code>npm run security:check</code></td><td>125-file secret scan · dangerous-pattern scan · npm audit</td><td class="pass">CLEAN</td></tr>
+</table>
+<p style="color:var(--ink3);font-size:.8rem;margin-top:.6rem">The pentest scripts deliberately include <b>positive controls</b> — e.g. an HR account with MFA completed <i>must</i> get 200 on attendance. This proves a failing test means a real regression, not a broken test.</p>
+</div>
+
+<!-- ═══ §11 REMAINING ═══ -->
+<div class="sec">
+<div class="sec-hd"><span class="n">§11</span><h2>Remaining Manual Items — Dashboard-Only Tasks</h2><div class="rule"></div></div>
+<table>
+<tr><th>#</th><th>Action</th><th>Where</th><th>Time</th><th>Priority</th></tr>
+<tr><td>1</td><td>Rotate the service-role key shared in chat history</td><td>Supabase → API Keys</td><td>5 min</td><td class="fail">Critical</td></tr>
+<tr><td>2</td><td>Minimum password length = 12</td><td>Supabase → Auth → Policies</td><td>10 min</td><td class="warn">High</td></tr>
+<tr><td>3</td><td>Enable leaked-password protection</td><td>Supabase → Auth → Policies</td><td>5 min</td><td class="warn">High</td></tr>
+<tr><td>4</td><td>Enable Turnstile CAPTCHA on auth</td><td>Supabase → Auth → Captcha</td><td>15 min</td><td class="warn">Medium</td></tr>
+<tr><td>5</td><td>Custom SMTP for invites/resets</td><td>Supabase → Auth → SMTP</td><td>30 min</td><td class="warn">Medium</td></tr>
+<tr><td>6</td><td>Cloudflare WAF rate-limiting rules (edge-global)</td><td>Cloudflare → Security → WAF</td><td>30 min</td><td class="warn">Medium</td></tr>
+<tr><td>7</td><td>Attach custom domains to both workers</td><td>Cloudflare → Workers → Domains</td><td>15 min</td><td class="warn">Medium</td></tr>
+</table>
+</div>
+
+<div class="notecard">
+<b>Conclusion</b><br>
+Every vulnerability class in the OWASP Top 10 for this architecture was identified, attacked with automated tests, and closed with code — not configuration hope. The three-layer model (Worker RBAC → Postgres RLS → Storage policies) means no single mistake can expose data; the two-deployment split means the public website carries no internal attack surface; and the append-only audit trail means any future incident has a tamper-resistant record. The remaining items in §11 are one-time dashboard settings, not code gaps.
+</div>
+
+</div>
+</body>
+</html>

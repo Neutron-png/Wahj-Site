@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-site/
+.wrangler/
+
+# Environment - NEVER commit real credentials
+.env
+.env.local
+.env.production
+.dev.vars
+.dev.vars.local
+*.pem
+
+# Backups (contain company data)
+backups/
+*.sql.gz
+*.dump
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

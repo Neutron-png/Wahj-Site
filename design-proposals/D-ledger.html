@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<title>WAHJ — Direction D · The Ledger</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* DIRECTION D — "THE LEDGER"
+   No cards. No chrome. A production ledger: hairlines, oversized numerals,
+   monospace indices, full-width rows. The studio's own books, typeset. */
+:root{--bg:#08080a;--ink:#f5f4f1;--ink2:#a3a2a8;--ink3:#6b6a71;--ink4:#3f3e44;
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.05);--gold:#d9bb8c;
+  --mono:'IBM Plex Mono',monospace;--e:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Instrument Sans',sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.frame{display:grid;grid-template-columns:64px 1fr;min-height:100vh}
+/* rail */
+.rail{border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:1.1rem 0;gap:.4rem;position:sticky;top:0;height:100vh}
+.rail .lg{font-family:var(--mono);font-size:11px;color:var(--gold);writing-mode:vertical-rl;letter-spacing:.3em;margin-bottom:1.2rem}
+.rail a{width:40px;height:40px;display:grid;place-items:center;border-radius:4px;color:var(--ink3);transition:.2s;position:relative}
+.rail a svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.3}
+.rail a:hover{color:var(--ink)}
+.rail a.on{color:var(--ink);background:var(--line2)}
+.rail a.on::before{content:'';position:absolute;left:-1px;top:8px;bottom:8px;width:2px;background:var(--gold)}
+.rail .sp{flex:1}
+.rail .me{width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:.6rem}
+/* header */
+.top{display:grid;grid-template-columns:1.2fr 1fr;border-bottom:1px solid var(--line)}
+.top>div{padding:2.2rem 2.4rem 1.6rem}
+.top .r{border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:.5rem}
+.k{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--ink3);text-transform:uppercase}
+h1{margin:.4rem 0 0;font-size:2.5rem;font-weight:600;letter-spacing:-.035em}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{color:var(--ink3);font-size:.9rem;margin-top:.4rem}
+.now{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.now b{color:var(--ink);font-size:1.05rem}
+/* ledger rows */
+.led{border-bottom:1px solid var(--line)}
+.led .hd{display:grid;grid-template-columns:200px 1fr 130px 110px 90px;gap:1.2rem;padding:.7rem 2.4rem;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--ink4);text-transform:uppercase}
+.led .rw{display:grid;grid-template-columns:200px 1fr 130px 110px 90px;gap:1.2rem;align-items:center;padding:1.15rem 2.4rem;border-top:1px solid var(--line2);transition:background .25s}
+.led .rw:hover{background:rgba(255,255,255,.02)}
+.led .idx{font-family:var(--mono);font-size:11px;color:var(--ink4)}
+.led .nm{font-size:1.15rem;font-weight:600;letter-spacing:-.02em}
+.led .nm small{display:block;font-family:var(--mono);font-size:10px;color:var(--ink3);font-weight:400;margin-top:.15rem;letter-spacing:.08em}
+.led .cat{font-family:var(--mono);font-size:10.5px;color:var(--ink2);letter-spacing:.1em;text-transform:uppercase}
+.led .st{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.led .st.gold{color:var(--gold)} .led .st.g{color:#8fd6a8} .led .st.i{color:#e8b464}
+.led .pct{font-size:1.5rem;font-weight:600;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums}
+.led .pct small{font-size:10px;color:var(--ink4);font-weight:400;letter-spacing:.1em}
+.led .pct.hi{color:var(--gold)}
+/* split */
+.split{display:grid;grid-template-columns:1fr 380px;border-bottom:1px solid var(--line)}
+.split>div{padding:1.6rem 2.4rem}
+.split>div+div{border-left:1px solid var(--line)}
+.blk h2{font-size:.95rem;font-weight:600;margin:.2rem 0 .1rem}
+.blk .mono{margin-bottom:.9rem}
+.li{display:flex;align-items:baseline;gap:1rem;padding:.72rem 0;border-top:1px solid var(--line2);font-size:.92rem}
+.li:first-of-type{border-top:0}
+.li .n{font-family:var(--mono);font-size:10px;color:var(--ink4);width:22px;flex:none}
+.li b{font-weight:500}
+.li .s{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;flex:none}
+.li .s.gold{color:var(--gold)} .li .s.am{color:#e8b464} .li .s.g{color:#8fd6a8} .li .s.d{color:var(--ink4)}
+.evt{display:flex;align-items:baseline;gap:.8rem;padding:.6rem 0;border-top:1px solid var(--line2);font-size:.87rem;color:var(--ink2)}
+.evt:first-of-type{border-top:0}
+.evt .tm{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--ink4)}
+.evt .who{color:var(--ink)}
+.btnrow{display:flex;gap:1.5rem;align-items:baseline;padding:1.3rem 0 0}
+.btnrow a{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid transparent;padding-bottom:.2rem}
+.btnrow a:hover{border-color:var(--gold)}
+.huge{display:flex;gap:3.2rem;align-items:baseline}
+.huge .n{font-size:4.6rem;font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.huge .n small{font-size:.9rem;color:var(--ink3);font-weight:400;letter-spacing:0;display:block;margin-top:.3rem}
+.huge .n em{font-style:normal;color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="frame">
+  <nav class="rail">
+    <div class="lg">WAHJ / وهج</div>
+    <a class="on" href="#" title="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></a>
+    <a href="#" title="Projects"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-4 6 4v11"/></svg></a>
+    <a href="#" title="Tasks"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8 12l3 3 5-6"/></svg></a>
+    <a href="#" title="Clients"><svg viewBox="0 0 24 24"><path d="M4 21V7l6-3v17M14 21V11l6-3v13"/></svg></a>
+    <a href="#" title="Calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></a>
+    <a href="#" title="Attendance"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V8M12 12l3 3"/></svg></a>
+    <a href="#" title="Documents"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></a>
+    <span class="sp"></span>
+    <a href="#" title="Website"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14"/><path d="M3 9h18"/></svg></a>
+    <div class="me">IN</div>
+  </nav>
+  <div>
+    <header class="top">
+      <div>
+        <div class="k">Ledger · <span style="color:var(--gold)">September 2026</span></div>
+        <h1>The studio, <em>accounted for.</em></h1>
+        <p class="sub">Everything delivered, in motion, and waiting — one continuous line.</p>
+      </div>
+      <div class="r">
+        <span class="now">Tuesday <b>14 May</b> — 18:42</span>
+        <span class="k">Ibrahim Nafea · Super Admin</span>
+      </div>
+    </header>
+
+    <section class="led">
+      <div class="hd"><span>No. / Project</span><span></span><span>Discipline</span><span>State</span><span style="text-align:right">Completion</span></div>
+      <div class="rw"><span class="idx">P—01</span><span class="nm">Brand Film<small>stc</small></span><span class="cat">Video Editing</span><span class="st gold">Delivering</span><span class="pct hi">65<small>%</small></span></div>
+      <div class="rw"><span class="idx">P—02</span><span class="nm">Product Launch<small>Qiddiya</small></span><span class="cat">Motion Graphics</span><span class="st i">In production</span><span class="pct">40<small>%</small></span></div>
+      <div class="rw"><span class="idx">P—03</span><span class="nm">Exhibition Booth<small>—</small></span><span class="cat">Booths</span><span class="st d">Draft</span><span class="pct">25<small>%</small></span></div>
+      <div class="rw"><span class="idx">P—04</span><span class="nm">Development Film<small>—</small></span><span class="cat">Real Estate</span><span class="st g">Handover</span><span class="pct hi">80<small>%</small></span></div>
+    </section>
+
+    <div class="split">
+      <div class="blk">
+        <div class="k">Deliverables — P—01 Brand Film</div>
+        <h2>Handover state</h2>
+        <div class="li"><span class="n">01</span><b>Final master video</b><span class="s gold">Delivered</span></div>
+        <div class="li"><span class="n">02</span><b>Social cutdowns ×4</b><span class="s am">In progress</span></div>
+        <div class="li"><span class="n">03</span><b>Color grade</b><span class="s d">Not started</span></div>
+        <div class="li"><span class="n">04</span><b>Sound mix</b><span class="s g">Approved</span></div>
+        <div class="btnrow"><a href="#">Open project ledger →</a><a href="#" style="color:var(--ink2)">View on live site ↗</a></div>
+      </div>
+      <div class="blk">
+        <div class="huge">
+          <div class="n">3<em>/</em>8<small>delivered items</small></div>
+          <div class="n" style="font-size:2.6rem">42<small>open tasks</small></div>
+        </div>
+        <div style="margin-top:1.6rem">
+          <div class="k" style="margin-bottom:.4rem">Today's agenda</div>
+          <div class="evt"><b>Daily stand-up</b><span class="tm">09:30</span></div>
+          <div class="evt"><b>Client review — SAUDIA</b><span class="tm">11:00</span></div>
+          <div class="evt"><b>Render handover</b><span class="tm">14:00</span></div>
+        </div>
+        <div style="margin-top:1.4rem">
+          <div class="k" style="margin-bottom:.4rem">Last movements</div>
+          <div class="evt"><span class="who">You</span>published P—09<span class="tm">2m</span></div>
+          <div class="evt"><span class="who">You</span>uploaded 3 media files<span class="tm">18m</span></div>
+          <div class="evt"><span class="who">Sys</span>leave request approved<span class="tm">1h</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:1.2rem 2.4rem 2.4rem">
+      <span class="k">Direction D — "The Ledger" — no cards, no chrome: hairline rows, tabular numerals, production-book typography.</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

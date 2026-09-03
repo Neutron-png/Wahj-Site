@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<title>WAHJ — Direction E · Bento Mosaic</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* DIRECTION E — "BENTO MOSAIC"
+   Irregular bento: one hero media cell (the latest project), tall schedule,
+   compact stats — no equal-width card rows. Feels composed, not generated. */
+:root{--bg:#070709;--ink:#f5f4f1;--ink2:#a8a6ab;--ink3:#6d6b71;--ink4:#45444a;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.045);--line-hi:rgba(255,255,255,.2);
+  --gold:#d9bb8c;--blue:#7a9bff;--r:18px;--e:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Instrument Sans',sans-serif;font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.025em}
+.frame{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{border-right:1px solid var(--line);padding:1.4rem 1rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.25rem}
+.brand{display:flex;align-items:center;gap:.6rem;padding:.4rem .6rem 1.4rem}
+.brand .mk{width:34px;height:34px}
+.brand b{font-size:1.05rem;display:block;letter-spacing:-.02em}
+.brand span{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.26em;color:var(--ink3)}
+.nav a{display:flex;align-items:center;gap:.75rem;padding:.6rem .8rem;border-radius:12px;color:var(--ink2);font-size:.9rem;transition:.2s}
+.nav a svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.4}
+.nav a:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.nav a.on{background:rgba(217,187,140,.09);color:var(--gold)}
+.nav .g{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.22em;color:var(--ink4);text-transform:uppercase;padding:.9rem .6rem .35rem}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:.7rem;border:1px solid var(--line);border-radius:14px;padding:.6rem}
+.side .me .av{width:32px;height:32px;border-radius:50%;background:var(--gold);color:#070709;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.side .me b{font-size:.84rem;display:block}
+.side .me span{font-size:10.5px;color:var(--ink3)}
+.side .site{display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;color:var(--ink2);font-size:.86rem;border-radius:12px}
+.side .site:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:96px;gap:14px;padding:1.8rem 2rem;align-items:stretch}
+.cell{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.012));padding:1.15rem 1.25rem;overflow:hidden;position:relative;transition:border-color .3s var(--e)}
+.cell:hover{border-color:var(--line-hi)}
+.cell .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.cell .h b{font-size:.92rem;font-weight:600}
+.cell .h a{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.c-hero{grid-column:span 7;grid-row:span 3;padding:0;border-color:var(--line-hi)}
+.c-hero .mh{position:relative;height:calc(100% - 0px)}
+.c-hero img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}
+.c-hero .sc{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(7,7,9,.92));display:flex;flex-direction:column;justify-content:flex-end;padding:1.4rem}
+.c-hero .sc .k{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.c-hero .sc h2{font-size:1.6rem;margin:.35rem 0 .2rem}
+.c-hero .sc p{margin:0;color:var(--ink2);font-size:.85rem;max-width:44ch}
+.c-hero .sc .go{position:absolute;right:1.4rem;bottom:1.4rem;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-hi);display:grid;place-items:center;color:var(--ink);transition:.35s var(--e)}
+.c-hero .sc .go:hover{background:var(--gold);color:#070709;transform:rotate(45deg)}
+.c-stat{grid-column:span 5;display:flex;flex-direction:column;justify-content:flex-end}
+.c-stat .big{font-size:3rem;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.c-stat .big em{font-style:normal;color:var(--gold)}
+.c-stat p{margin:.5rem 0 0;color:var(--ink3);font-size:.83rem}
+.c-stat .mini{display:flex;gap:1.6rem;margin-top:1rem;font-size:.8rem;color:var(--ink2)}
+.c-stat .mini b{display:block;font-size:1.05rem;color:var(--ink)}
+.c-wide{grid-column:span 7}
+.c-wide .rw{display:flex;align-items:center;gap:.9rem;padding:.62rem 0;border-top:1px solid var(--line2);font-size:.88rem}
+.c-wide .rw:first-of-type{border-top:0}
+.c-wide .rw .st{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.c-wide .rw .st.am{color:#e8b464}.c-wide .rw .st.d{color:var(--ink4)}.c-wide .rw .st.g{color:#8fd6a8}
+.c-wide .rw .m{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink4);width:44px;text-align:right}
+.c-sched{grid-column:span 5;grid-row:span 2}
+.wk{display:flex;gap:.35rem;margin:.4rem 0 1rem}
+.wk i{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:11px;color:var(--ink3);font-style:normal}
+.wk i.on{border-color:rgba(217,187,140,.5);color:var(--gold);background:rgba(217,187,140,.06)}
+.evt{display:flex;align-items:baseline;gap:.7rem;padding:.55rem 0;border-top:1px solid var(--line2);font-size:.85rem;color:var(--ink2)}
+.evt:first-of-type{border-top:0}
+.evt .tm{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink4)}
+.c-act{grid-column:span 12;display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
+.c-act .rw2{display:flex;gap:.8rem;align-items:center;padding:.55rem 0;border-top:1px solid var(--line2);font-size:.84rem;color:var(--ink2)}
+.c-act .rw2:first-of-type{border-top:0}
+.c-act .av{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.6rem;font-weight:700;color:var(--ink2);flex:none}
+.c-act .tm{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink4)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:1.9rem 2rem 0;flex-wrap:wrap}
+.top .k{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.24em;color:var(--ink3);text-transform:uppercase}
+.top h1{font-size:1.9rem;margin:.35rem 0 0}
+.top h1 em{font-style:normal;color:var(--gold)}
+.top p{margin:.3rem 0 0;color:var(--ink3);font-size:.87rem}
+.top .r{display:flex;align-items:center;gap:.6rem}
+.chip{border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem;font-size:.83rem;color:var(--ink2);transition:.2s}
+.chip:hover{color:var(--ink);border-color:var(--line-hi)}
+.chip.gold{background:var(--gold);color:#070709;border-color:var(--gold);font-weight:600}
+.note{padding:0 2rem 2rem;color:var(--ink3);font-size:.8rem}
+.note b{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="side">
+    <div class="brand">
+      <svg class="mk" viewBox="0 0 100 100"><path fill="none" stroke="#f5f4f1" stroke-width="5" d="M50 4L57 11L66.5 7L70.5 16.5L80.5 16.5L80.5 26.5L90 30.5L86 40L93 47L86 54L90 63.5L80.5 67.5L80.5 77.5L70.5 77.5L66.5 87L57 83L50 90L43 83L33.5 87L29.5 77.5L19.5 77.5L19.5 67.5L10 63.5L14 54L7 47L14 40L10 30.5L19.5 26.5L19.5 16.5L29.5 16.5L33.5 7L43 11Z"/><circle cx="50" cy="47" r="14" fill="none" stroke="#d9bb8c" stroke-width="4"/><circle cx="50" cy="47" r="6" fill="#d9bb8c"/></svg>
+      <div><b>WAHJ</b><span>PORTAL</span></div>
+    </div>
+    <nav class="nav">
+      <div class="g">Workspace</div>
+      <a class="on" href="#">Dashboard</a>
+      <a href="#">Projects</a>
+      <a href="#">Tasks</a>
+      <a href="#">Clients</a>
+      <a href="#">Calendar</a>
+      <a href="#">Webmail</a>
+      <div class="g">People & Time</div>
+      <a href="#">Attendance</a>
+      <a href="#">Leave</a>
+      <a href="#">Documents</a>
+      <a href="#">Announcements</a>
+      <div class="g">Administration</div>
+      <a href="#">Employees</a>
+      <a href="#">Audit Logs</a>
+      <a href="#">Website CMS</a>
+      <a href="#">Settings</a>
+    </nav>
+    <a class="site" href="#">↗ View Live Site</a>
+    <div class="me"><div class="av">I</div><div><b>Ibrahim Nafea</b><span>Super Admin</span></div></div>
+  </aside>
+  <div>
+    <div class="top">
+      <div>
+        <div class="k">Studio Overview · Tuesday 14 May</div>
+        <h1>Evening, <em>Ibrahim.</em></h1>
+        <p>The work, the people, the handovers — in one mosaic.</p>
+      </div>
+      <div class="r">
+        <span class="chip">↗ Live Site</span>
+        <span class="chip gold">+ New Project</span>
+      </div>
+    </div>
+    <div class="bento">
+      <div class="cell c-hero">
+        <div class="mh">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450'%3E%3Crect width='800' height='450' fill='%230d0d12'/%3E%3Cpath d='M0 340 Q 200 260 400 300 T 800 260 V450 H0 Z' fill='%23141419'/%3E%3Cpath d='M0 300 Q 250 200 500 250 T 800 210' stroke='%23d9bb8c' stroke-width='2' fill='none' opacity='.8'/%3E%3Ccircle cx='530' cy='238' r='4' fill='%23d9bb8c'/%3E%3C/svg%3E" alt="Brand Film still">
+          <div class="sc">
+            <div class="k">Featured · P—01 · Delivering</div>
+            <h2>Brand Film</h2>
+            <p>stc — 65% complete. Master delivered; social cutdowns in motion.</p>
+            <span class="go">↗</span>
+          </div>
+        </div>
+      </div>
+      <div class="cell c-stat">
+        <div class="h"><b>Handover</b><a href="#">Ledger →</a></div>
+        <div class="big">3<em>/</em>8</div>
+        <p>deliverables handed over across active projects</p>
+        <div class="mini">
+          <div><b>2</b>in progress</div>
+          <div><b>1</b>awaiting</div>
+          <div><b>1</b>not started</div>
+        </div>
+      </div>
+      <div class="cell c-stat">
+        <div class="h"><b>Pending Leave</b><a href="#">Review →</a></div>
+        <div class="big">2</div>
+        <p>requests awaiting your decision</p>
+        <div class="mini">
+          <div><b>1</b>annual</div>
+          <div><b>1</b>sick</div>
+        </div>
+      </div>
+      <div class="cell c-wide">
+        <div class="h"><b>Projects Ledger</b><a href="#">Open all →</a></div>
+        <div class="rw"><b>Brand Film</b><span class="st">Delivering</span><span class="m">65%</span></div>
+        <div class="rw"><b>Product Launch</b><span class="st am">In production</span><span class="m">40%</span></div>
+        <div class="rw"><b>Exhibition Booth</b><span class="st d">Draft</span><span class="m">25%</span></div>
+        <div class="rw"><b>Development Film</b><span class="st g">Handover</span><span class="m">80%</span></div>
+      </div>
+      <div class="cell c-sched">
+        <div class="h"><b>Schedule</b><a href="#">May →</a></div>
+        <div class="wk"><i>11</i><i>12</i><i>13</i><i class="on">14</i><i>15</i><i>16</i><i>17</i></div>
+        <div class="evt"><b>Daily stand-up</b><span class="tm">09:30</span></div>
+        <div class="evt"><b>Client review — SAUDIA</b><span class="tm">11:00</span></div>
+        <div class="evt"><b>Render handover</b><span class="tm">14:00</span></div>
+        <div class="evt"><b>Booth render deadline</b><span class="tm">18:00</span></div>
+      </div>
+      <div class="cell c-act">
+        <div>
+          <div class="rw2"><span class="av">IN</span>You published P—09<span class="tm">2m</span></div>
+          <div class="rw2"><span class="av">IN</span>You uploaded 3 media files<span class="tm">18m</span></div>
+          <div class="rw2"><span class="av">SY</span>Leave request approved<span class="tm">1h</span></div>
+        </div>
+        <div>
+          <div class="rw2"><span class="av">IN</span>You edited Website CMS — Services<span class="tm">3h</span></div>
+          <div class="rw2"><span class="av">SY</span>Settings updated<span class="tm">5h</span></div>
+          <div class="rw2"><span class="av">SY</span>Calendar synced with Google<span class="tm">1d</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>Direction E — "Bento Mosaic"</b> — irregular grid: the newest project is the hero cell with its own still; stats are few and bold; the ledger is a list, not cards. Composed like a studio wall, not a template.</p>
+  </div>
+</div>
+</body>
+</html>
