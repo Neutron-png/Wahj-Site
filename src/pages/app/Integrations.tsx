@@ -30,6 +30,18 @@ export default function IntegrationsPage() {
   const { toast } = useToast();
   const [searchParams] = useState(() => new URL(window.location.href).searchParams);
   const [calPickerOpen, setCalPickerOpen] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+
+  const connect = useMutation({
+    mutationFn: () => get<{ url: string }>('/api/integrations/google/authorize'),
+    onSuccess: ({ url }) => {
+      window.location.href = url;
+    },
+    onError: (err) => {
+      setConnecting(false);
+      toast({ title: 'Could not start Google connection', description: err instanceof Error ? err.message : undefined, variant: 'error' });
+    },
+  });
 
   useEffect(() => {
     if (searchParams.get('google_connected')) {
@@ -96,9 +108,9 @@ export default function IntegrationsPage() {
               <p className="text-xs text-muted-foreground">
                 Requested permissions: view and manage events on your calendars, see your email address. No Gmail or Drive access is requested.
               </p>
-              <a href="/api/integrations/google/authorize">
-                <Button variant="accent">Connect Google Calendar</Button>
-              </a>
+              <Button variant="accent" onClick={() => { setConnecting(true); connect.mutate(); }} loading={connecting}>
+                Connect Google Calendar
+              </Button>
             </div>
           ) : (
             <div className="space-y-4">

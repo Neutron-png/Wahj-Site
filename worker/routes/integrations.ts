@@ -23,7 +23,9 @@ import {
 const app = new Hono<AppEnv>();
 
 // ------------------------------------------------------- GET  /authorize ---
-// Redirects the user's browser to Google's consent screen.
+// Returns the Google consent-screen URL (JSON). The browser cannot attach a
+// Bearer token on plain navigation, so the frontend fetches this with auth
+// and then navigates to the returned url.
 app.get('/api/integrations/google/authorize', authMiddleware, async (c) => {
   const auth = c.get('auth');
   const { verifier, challenge } = await makePkce();
@@ -35,7 +37,7 @@ app.get('/api/integrations/google/authorize', authMiddleware, async (c) => {
     exp: Date.now() + 10 * 60 * 1000,
   });
   const state = `${Buffer.from(statePayload).toString('base64url')}.${await sign(statePayload, c.env.COOKIE_SECRET)}`;
-  return c.redirect(buildAuthorizeUrl(c.env, state, challenge));
+  return success(c, { url: buildAuthorizeUrl(c.env, state, challenge) });
 });
 
 // -------------------------------------------------------- GET  /callback ---
