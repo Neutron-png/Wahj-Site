@@ -285,7 +285,9 @@ app.delete('/api/calendar/events/:id', async (c) => {
   }
   await db.from('calendar_events').delete().eq('id', id);
   await audit(db, auth, 'calendar.event_delete', 'calendar_event', id, before, null);
-  if (row.owner_id) void removeEventsFromGoogle(c.env, db, row.owner_id, pairs);
+  // mohem: waitUntil 3ashan el worker msh by2tel el promise lama el response yerga3 -
+  // law 3amalna void bas el delete mn google hayetlagha awi
+  if (row.owner_id) c.executionCtx.waitUntil(removeEventsFromGoogle(c.env, db, row.owner_id, pairs));
   return success(c, { deleted: true });
 });
 
