@@ -24,9 +24,9 @@ import {
 const app = new Hono<AppEnv>();
 
 // ------------------------------------------------------- GET  /authorize ---
-// Returns the Google consent-screen URL (JSON). The browser cannot attach a
-// Bearer token on plain navigation, so the frontend fetches this with auth
-// and then navigates to the returned url.
+// bterga3 URL bta3 Google consent (JSON mesh redirect) - el frontend bygibo
+// bel Bearer token b3dein yro7 lel URL. el browser msh baby3at Authorization
+// 3ala navigation 3ady, fa da el taree2 el wa7ed el sa7.
 app.get('/api/integrations/google/authorize', authMiddleware, async (c) => {
   const auth = c.get('auth');
   const { verifier, challenge } = await makePkce();
@@ -42,8 +42,9 @@ app.get('/api/integrations/google/authorize', authMiddleware, async (c) => {
 });
 
 // -------------------------------------------------------- GET  /callback ---
-// Google redirects here with ?code&state. Exchanges the code, stores encrypted
-// tokens, and redirects back to the app's Integrations page.
+// Google biraga3 hena b ?code&state. el endpoint da public bel 3aks -
+// el state el HMAC-signed howa el 7agab: beyet2akad en el rakes el gay
+// howa nafs el request el e7na b3atenah (w expires ba3d 10 dakaye2).
 app.get('/api/integrations/google/callback', async (c) => {
   const url = new URL(c.req.url);
   const code = url.searchParams.get('code');

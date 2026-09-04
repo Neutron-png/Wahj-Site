@@ -101,10 +101,9 @@ app.get('/api/site-url', (c) => c.json({ success: true, data: { siteUrl: c.env.S
 // site must be mounted first: it registers the public, unauthenticated
 // GET /api/site before any module-wide auth middleware.
 app.route('/', site);
-// integrations first: its Google OAuth callback is a public endpoint reached by
-// browser redirect (no Authorization header), so it must be registered before
-// any module-wide `use('/api/*', authMiddleware)` guard. The module itself
-// enforces auth per-route.
+// integrations lazem yetrakab el awal: el Google OAuth callback bytgelo browser
+// redirect men 8er Authorization header, fa law etrakab ba3d ay module 3ando
+// use('/api/*', authMiddleware) haydreb 401. el module nafso by3mel auth per-route.
 app.route('/', integrations);
 app.route('/', profile);
 app.route('/', bootstrap);
