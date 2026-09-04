@@ -85,3 +85,54 @@ export async function pushEventToGoogle(
     return { ok: false, error: message };
   }
 }
+
+/**
+ * Removes mirrored events from the owner's selected Google Calendar.
+ * Best-effort and never throws - a Google outage must not block a local delete.
+ * Pairs may come from the event row itself and/or its attendee rows.
+ */
+export async function removeEventsFromGoogle(
+  env: Env,
+  db: SupabaseClient,
+  userId: string,
+  pairs: { googleEventId: string; googleCalendarId: string }[],
+): Promise<void> {
+  const unique = pairs.filter(
+    (p, i, arr) => p.googleEventId && p.googleCalendarId && arr.findIndex((q) => q.googleEventId === p.googleEventId && q.googleCalendarId === p.googleCalendarId) === i,
+  );
+  if (unique.length === 0) return;
+  try {
+    const { data: conn } = await db
+      .from('google_calendar_connections')
+      .select('access_token_enc, refresh_token_enc, access_token_expires_at, selected_calendar_id, sync_enabled, user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (!conn) return;
+    const row = conn as unknown as {
+      access_token_enc: string;
+      refresh_token_enc: string | null;
+      access_token_expires_at: string | null;
+      selected_calendar_id: string | null;
+      sync_enabled: boolean;
+      user_id: string;
+    };
+    if (!row.sync_enabled || !row.selected_calendar_id) return;
+    const { token, refreshed } = await loadAccessToken(env, row);
+    if (refreshed) {
+      await db
+        .from('google_calendar_connections')
+        .update({ access_token_enc: refreshed.accessTokenEnc, access_token_expires_at: refreshed.expiresAt.toISOString() })
+        .eq('user_id', row.user_id);
+    }
+    for (const p of unique) {
+      try {
+        await googleApi.deleteEvent(env, token, p.googleCalendarId, p.googleEventId);
+      } catch (err) {
+        // 404/410 = already gone on Google's side - that is success for a delete
+        if (!String(err).includes('404') && !String(err).includes('410')) console.error('[google-push:remove]', String(err).slice(0, 200));
+      }
+    }
+  } catch (err) {
+    console.error('[google-push:remove]', String(err).slice(0, 200));
+  }
+}

@@ -7,7 +7,7 @@ import { authMiddleware } from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';
 import { parseBody, parseQuery, uuidSchema } from '../lib/validate';
 import { audit, activity, notifyMany } from '../lib/audit';
-import { pushEventToGoogle } from '../lib/google-push';
+import { pushEventToGoogle, removeEventsFromGoogle } from '../lib/google-push';
 
 const app = new Hono<AppEnv>();
 app.use('/api/*', authMiddleware);
@@ -266,13 +266,26 @@ app.delete('/api/calendar/events/:id', async (c) => {
   const db = serviceClient(c.env);
   const { data: before } = await db.from('calendar_events').select('*').eq('id', id).maybeSingle();
   if (!before) throw Errors.notFound();
-  const row = before as unknown as { source: string; visibility: string; owner_id: string | null; created_by: string | null };
+  const row = before as unknown as { source: string; visibility: string; owner_id: string | null; created_by: string | null; google_event_id: string | null; google_calendar_id: string | null };
   const isManager = auth.permissions.has('calendar.manage');
   const isOwner = row.owner_id === auth.userId || row.created_by === auth.userId;
   if (row.source !== 'internal') throw Errors.badRequest('Google-sourced events are managed in Google Calendar.');
   if (!isManager && !(row.visibility === 'private' && isOwner)) throw Errors.forbidden();
+  // collect every Google mirror (event row + attendee rows) so deletion propagates
+  const pairs: { googleEventId: string; googleCalendarId: string }[] = [];
+  if (row.google_event_id && row.google_calendar_id && row.owner_id) {
+    pairs.push({ googleEventId: row.google_event_id, googleCalendarId: row.google_calendar_id });
+  }
+  const { data: attendeeMirrors } = await db
+    .from('calendar_event_attendees')
+    .select('google_event_id, google_calendar_id, user_id')
+    .eq('event_id', id);
+  for (const a of (attendeeMirrors ?? []) as unknown as { google_event_id: string | null; google_calendar_id: string | null }[]) {
+    if (a.google_event_id && a.google_calendar_id) pairs.push({ googleEventId: a.google_event_id, googleCalendarId: a.google_calendar_id });
+  }
   await db.from('calendar_events').delete().eq('id', id);
   await audit(db, auth, 'calendar.event_delete', 'calendar_event', id, before, null);
+  if (row.owner_id) void removeEventsFromGoogle(c.env, db, row.owner_id, pairs);
   return success(c, { deleted: true });
 });
 
