@@ -495,7 +495,55 @@ Restore procedure: [`docs/backup.md`](docs/backup.md).
 
 ## Google Calendar Integration
 
-Real server-side OAuth 2.0 (auth code + PKCE + offline access). Tokens encrypted AES-256-GCM at rest; scopes limited to Calendar. Setup (Google Cloud project → Calendar API → consent screen → credentials → redirect URIs): [`docs/google-calendar-setup.md`](docs/google-calendar-setup.md).
+Real server-side OAuth 2.0 (auth code + PKCE + offline access). Tokens encrypted AES-256-GCM at rest; scopes limited to Calendar (`calendar.events`, `calendar.readonly`, `userinfo.email`). Basic setup: [`docs/google-calendar-setup.md`](docs/google-calendar-setup.md).
+
+### How the flow works
+
+1. Employee clicks **Connect** on `/app/integrations`.
+2. Frontend calls `GET /api/integrations/google/authorize` **with the Bearer token** → receives a consent URL (PKCE + HMAC-signed state, 10-min expiry) → navigates to it.
+3. Google consent → redirect to `GET /api/integrations/google/callback?code&state` (public endpoint — state signature proves identity).
+4. Worker exchanges the code, encrypts tokens (AES-256-GCM), stores the connection, redirects back to `/app/integrations`.
+5. **Push:** creating an internal event mirrors it to the employee's selected Google calendar (`lib/google-push.ts`). **Pull:** "Sync Now" imports Google events into the system. **Delete propagation:** deleting an event locally removes every Google mirror (event + attendee copies).
+
+### Issues we hit locally — and the exact fixes (all in the codebase now)
+
+| # | Symptom | Root cause | Fix (committed) |
+|---|---|---|---|
+| 1 | Raw `401 UNAUTHORIZED` JSON when clicking Connect | The old button did browser navigation (`<a href>`) — browsers don't send `Authorization` headers on navigation | Authorize endpoint now returns the URL as JSON; frontend fetches it with the Bearer token, then navigates (`8771c57`) |
+| 2 | `500 — ReferenceError: Buffer is not defined` in the authorize route | `nodejs_compat` with `compatibility_date 2024-07-25` does **not** expose `Buffer` as a global in Workers | Explicit `import { Buffer } from 'node:buffer'` in `worker/routes/integrations.ts` (`abcc16e`) |
+| 3 | Google: `Error 400: redirect_uri_mismatch` | The exact callback URL wasn't registered on the OAuth client | Google Console → Clients → **Authorized redirect URIs** → add `http://127.0.0.1:8787/api/integrations/google/callback` (http, not https; `127.0.0.1`, not `localhost`; no trailing slash). Takes 5 min – a few hours to propagate |
+| 4 | Raw `401 UNAUTHORIZED` JSON on the **callback** (after approving on Google) | Every route module registers a module-wide `app.use('/api/*', authMiddleware)`; the integrations module was mounted after them, so the public callback hit the first guard | Mount `integrations` module **first** in `worker/index.ts` (it enforces auth per-route) (`d5b4bc8`) |
+| 5 | Google: `Error 403: access_denied — app has not completed the verification process` | OAuth app in **Testing** publishing status; the account isn't an approved tester | Two options — see below. Recommended: **Publish app** to production |
+| 6 | Events deleted in the system stayed in Google Calendar | Deletion was local-only | `removeEventsFromGoogle()` — best-effort propagation of event + attendee mirrors (`781c53b`) |
+
+### Testing mode vs Production (important!)
+
+| | Testing + Test users | **Publish app → In production** ✅ |
+|---|---|---|
+| Who can connect | Only accounts explicitly added as Test users (cap 100) | Any Google account |
+| Token lifetime | **Expires every 7 days** — users must reconnect weekly | Permanent |
+| Warning screen | None | Once per user ("unverified app" → **Advanced → Go to app**) |
+
+> For an internal team, **publish the app** (requires completing the Branding page first). Full Google verification is optional — it only removes the one-time warning.
+
+### When you deploy — Google Calendar checklist
+
+The local credentials (`127.0.0.1:8787`) **will not work in production**. Do this once:
+
+1. **Add the production redirect URI** in Google Console → Clients → Authorized redirect URIs:
+   ```
+   https://<your-admin-domain>/api/integrations/google/callback
+   ```
+   (keep the local one too — multiple URIs are allowed)
+2. **Set the worker secret** (the value, not the placeholder):
+   ```bash
+   npx wrangler secret put GOOGLE_CLIENT_ID
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   ```
+3. **Update `GOOGLE_REDIRECT_URI`** in `wrangler.jsonc` vars to the production URL from step 1 (and make sure `APP_URL` points to your admin domain — the callback redirects there).
+4. **Publishing status = In production** on the Google Auth Platform → Audience page (see table above), Branding page complete (app name, support email, home page URL).
+5. Optional hygiene: rotate `TOKEN_ENCRYPTION_KEY` only if it was ever exposed — rotating it invalidates stored Google tokens (users just reconnect).
+6. Verify after deploy: Connect on the production domain → consent → **Connected** badge → create + delete an event and confirm both propagate to Google.
 
 ---
 
