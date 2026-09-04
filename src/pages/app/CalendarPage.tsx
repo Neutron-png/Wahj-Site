@@ -260,12 +260,17 @@ function EventForm({ onClose, canManage }: { onClose: () => void; canManage: boo
     setBusy(true);
     const f = new FormData(e.currentTarget);
     const endAt = String(f.get('endAt'));
+    // el event el by3ady nos el lel: law el end 2abl el start (nafs el yom)
+    // ben3tbareh tany yom - w e7na 3amleen check fel DB end_at > start_at
+    const start = new Date(String(f.get('startAt')));
+    let end = endAt ? new Date(endAt) : null;
+    if (end && end.getTime() <= start.getTime()) end = new Date(end.getTime() + 24 * 60 * 60 * 1000);
     try {
       await post('/api/calendar/events', {
         title: String(f.get('title')),
         description: String(f.get('description')) || null,
-        startAt: new Date(String(f.get('startAt'))).toISOString(),
-        endAt: endAt ? new Date(endAt).toISOString() : null,
+        startAt: start.toISOString(),
+        endAt: end ? end.toISOString() : null,
         allDay: f.get('allDay') === 'on',
         location: String(f.get('location')) || null,
         eventType: String(f.get('eventType')),

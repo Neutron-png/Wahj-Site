@@ -134,7 +134,11 @@ app.post('/api/calendar/events', async (c) => {
     })
     .select()
     .single();
-  if (error) throw Errors.badRequest('Could not create event.');
+  if (error) {
+    // mohem n-log el DB error el 7aqee2y - 8er keda el 400 bytl3 bl3'ebary wel sab bytlsq
+    console.error('[calendar:create]', error.message);
+    throw Errors.badRequest('Could not create event.');
+  }
 
   // insert attendees (organizer marked accepted, invited marked pending) so
   // the reminder scheduler covers everyone including the organizer
