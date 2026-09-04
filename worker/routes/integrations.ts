@@ -7,6 +7,7 @@ import { serviceClient } from '../lib/supabase';
 import { authMiddleware } from '../middleware/auth';
 import { parseBody, uuidSchema } from '../lib/validate';
 import { audit } from '../lib/audit';
+import { loadGoogleConnection } from '../lib/google-push';
 import { sign, verify, decrypt } from '../lib/crypto';
 import {
   buildAuthorizeUrl,
@@ -15,7 +16,6 @@ import {
   getUserInfo,
   listCalendars,
   googleApi,
-  loadAccessToken,
   storeTokens,
   revokeToken,
   GOOGLE_SCOPES,
@@ -73,7 +73,6 @@ app.get('/api/integrations/google/callback', async (c) => {
     const stored = await storeTokens(c.env, tokens);
 
     const db = serviceClient(c.env);
-    const { data: primaryCal } = await db.from('google_calendar_connections').select('id').eq('user_id', state.uid).maybeSingle();
     await db
       .from('google_calendar_connections')
       .upsert(
@@ -89,7 +88,6 @@ app.get('/api/integrations/google/callback', async (c) => {
         },
         { onConflict: 'user_id' },
       );
-    void primaryCal;
     return c.redirect(`${c.env.APP_URL}/app/integrations?google_connected=1`);
   } catch (err) {
     console.error('[google:callback]', err);
@@ -135,19 +133,10 @@ app.post('/api/integrations/google/disconnect', authMiddleware, async (c) => {
 // ------------------------------------------------------- GET  /calendars ---
 app.get('/api/integrations/google/calendars', authMiddleware, async (c) => {
   const auth = c.get('auth');
-  const db = serviceClient(c.env);
-  const { data: conn } = await db.from('google_calendar_connections').select('*').eq('user_id', auth.userId).maybeSingle();
-  if (!conn) throw Errors.notFound('Connect Google Calendar first.');
-  const row = conn as unknown as { access_token_enc: string; refresh_token_enc: string | null; access_token_expires_at: string | null; user_id: string };
+  const conn = await loadGoogleConnection(c.env, serviceClient(c.env), auth.userId);
+  if (!conn.ok) throw Errors.notFound('Connect Google Calendar first.');
   try {
-    const { token, refreshed } = await loadAccessToken(c.env, row);
-    if (refreshed) {
-      await db
-        .from('google_calendar_connections')
-        .update({ access_token_enc: refreshed.accessTokenEnc, access_token_expires_at: refreshed.expiresAt.toISOString() })
-        .eq('user_id', row.user_id);
-    }
-    const calendars = await listCalendars(token);
+    const calendars = await listCalendars(conn.token);
     return success(c, calendars);
   } catch (err) {
     if (String(err).includes('REAUTH_REQUIRED')) throw Errors.badRequest('Google session expired. Please reconnect your account.');
@@ -183,16 +172,9 @@ app.post('/api/integrations/google/events', authMiddleware, async (c) => {
     }),
   );
   const db = serviceClient(c.env);
-  const { data: conn } = await db.from('google_calendar_connections').select('*').eq('user_id', auth.userId).maybeSingle();
-  if (!conn) throw Errors.notFound('Connect Google Calendar first.');
-  const row = conn as unknown as {
-    access_token_enc: string;
-    refresh_token_enc: string | null;
-    access_token_expires_at: string | null;
-    selected_calendar_id: string | null;
-    user_id: string;
-  };
-  if (!row.selected_calendar_id) throw Errors.badRequest('Select a target Google calendar first.');
+  const conn = await loadGoogleConnection(c.env, db, auth.userId);
+  if (!conn.ok) throw Errors.notFound('Connect Google Calendar first.');
+  if (!conn.row.selected_calendar_id) throw Errors.badRequest('Select a target Google calendar first.');
   const { data: event } = await db.from('calendar_events').select('*').eq('id', body.calendarEventId).maybeSingle();
   if (!event) throw Errors.notFound('Event not found.');
   const ev = event as unknown as {
@@ -204,14 +186,7 @@ app.post('/api/integrations/google/events', authMiddleware, async (c) => {
     location: string | null;
   };
   try {
-    const { token, refreshed } = await loadAccessToken(c.env, row);
-    if (refreshed) {
-      await db
-        .from('google_calendar_connections')
-        .update({ access_token_enc: refreshed.accessTokenEnc, access_token_expires_at: refreshed.expiresAt.toISOString() })
-        .eq('user_id', row.user_id);
-    }
-    const gEvent = await googleApi.createEvent(c.env, token, row.selected_calendar_id, {
+    const gEvent = await googleApi.createEvent(c.env, conn.token, conn.row.selected_calendar_id, {
       summary: ev.title,
       description: ev.description ?? undefined,
       location: ev.location ?? undefined,
@@ -221,7 +196,7 @@ app.post('/api/integrations/google/events', authMiddleware, async (c) => {
     if (gEvent) {
       await db
         .from('calendar_events')
-        .update({ google_event_id: gEvent.id, google_calendar_id: row.selected_calendar_id, last_synced_at: new Date().toISOString() })
+        .update({ google_event_id: gEvent.id, google_calendar_id: conn.row.selected_calendar_id, last_synced_at: new Date().toISOString() })
         .eq('id', body.calendarEventId);
     }
     return success(c, { mirrored: true, googleEventId: gEvent?.id ?? null });
@@ -237,33 +212,21 @@ app.post('/api/integrations/google/events', authMiddleware, async (c) => {
 app.post('/api/integrations/google/sync', authMiddleware, async (c) => {
   const auth = c.get('auth');
   const db = serviceClient(c.env);
-  const { data: conn } = await db.from('google_calendar_connections').select('*').eq('user_id', auth.userId).maybeSingle();
-  if (!conn) throw Errors.notFound('Connect Google Calendar first.');
-  const row = conn as unknown as {
-    access_token_enc: string;
-    refresh_token_enc: string | null;
-    access_token_expires_at: string | null;
-    selected_calendar_id: string | null;
-    sync_enabled: boolean;
-    user_id: string;
-  };
-  if (!row.sync_enabled || !row.selected_calendar_id) throw Errors.badRequest('Select a calendar and enable sync first.');
+  const conn = await loadGoogleConnection(c.env, db, auth.userId, { requireSyncEnabled: true });
+  if (!conn.ok) {
+    if (conn.error === 'not_connected') throw Errors.notFound('Connect Google Calendar first.');
+    throw Errors.badRequest('Select a calendar and enable sync first.');
+  }
+  const row = conn.row;
 
   const timeMin = new Date(Date.now() - 7 * 86400000).toISOString();
   const timeMax = new Date(Date.now() + 60 * 86400000).toISOString();
   try {
-    const { token, refreshed } = await loadAccessToken(c.env, row);
-    if (refreshed) {
-      await db
-        .from('google_calendar_connections')
-        .update({ access_token_enc: refreshed.accessTokenEnc, access_token_expires_at: refreshed.expiresAt.toISOString() })
-        .eq('user_id', row.user_id);
-    }
     let imported = 0;
     let pageToken: string | undefined;
     const seenGoogleIds = new Set<string>();
     do {
-      const page = (await googleApi.listEvents(c.env, token, row.selected_calendar_id, { timeMin, timeMax, pageToken })) as {
+      const page = (await googleApi.listEvents(c.env, conn.token, row.selected_calendar_id as string, { timeMin, timeMax, pageToken })) as {
         items?: { id: string; summary?: string; description?: string; location?: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string }; status?: string }[];
         nextPageToken?: string;
       } | null;
