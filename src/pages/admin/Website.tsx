@@ -8,10 +8,10 @@ import { fileToUploadPayload } from '../../lib/upload';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, ErrorState, Field, Input, LoadingBlock, Select, Textarea } from '../../components/ui';
 
 /**
- * Website Content (CMS) — restructured after the reference prototype:
- *   Dashboard → Collections → Entry editor → Preview → Publish.
- * Edits publish live to the public website; Preview renders a draft snapshot
- * on the public site before publishing.
+ * Website Content (CMS) — et-3adet da3ha ba3d el reference prototype:
+ *   el Dashboard → el Collections → editor el entry → el Preview → el Publish.
+ * El edits by-nashr-ha live 3ala el website el 3am; el Preview by-render snapshot
+ * bta3 draft 3ala el site el 3am 2abl el publishing.
  */
 
 type Json = Record<string, unknown>;
@@ -170,7 +170,7 @@ export default function WebsiteContentPage() {
   );
 }
 
-/* ================================================================ dashboard */
+/* ================================================================ el dashboard */
 function DashboardView({ onOpen }: { onOpen: (key: string) => void }) {
   const { data, isLoading, error } = useQuery({
     queryKey: ['site-content-admin'],
@@ -289,7 +289,7 @@ function LiveSiteButton() {
   );
 }
 
-/* ============================================================== collection */
+/* ============================================================== el collection */
 function CollectionView({ collectionKey, onBack, onEdit }: { collectionKey: string; onBack: () => void; onEdit: (index: number | null) => void }) {
   const meta = LABELS[collectionKey];
   const { data, isLoading, error } = useQuery({
@@ -384,7 +384,7 @@ function CollectionView({ collectionKey, onBack, onEdit }: { collectionKey: stri
   );
 }
 
-/* ================================================================== editor */
+/* ================================================================== el editor */
 function EditorView({ collectionKey, index, onBack }: { collectionKey: string; index: number | null; onBack: () => void }) {
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -404,7 +404,7 @@ function EditorView({ collectionKey, index, onBack }: { collectionKey: string; i
     const arr = (item.value as unknown as unknown[]) ?? [];
     const existing = arr[index] as Json | undefined;
     if (existing) return existing;
-    // new entry: prefill a complete, publishable shape so validation passes
+    // entry gedid: ben-mala shape kamla w momken ten-shar 3ashan el validation t3addi
     if (collectionKey === 'projects') {
       return {
         id: crypto.randomUUID().slice(0, 8),
@@ -453,15 +453,35 @@ function EditorView({ collectionKey, index, onBack }: { collectionKey: string; i
     } catch (err) {
       toast({
         title: 'Save failed',
-        description:
-          err instanceof Error && 'details' in err && Array.isArray((err as { details?: { path: string; message: string }[] }).details)
-            ? 'Invalid fields: ' + (err as { details: { path: string; message: string }[] }).details.map((d) => d.path).join(', ')
-            : err instanceof Error ? err.message : undefined,
+        description: thisValidationMessage(err),
         variant: 'error',
       });
     } finally {
       setSaving(false);
     }
+  };
+
+  // bn-geb el message el wasfa: el path el khaw (value.8.slug) bt-targeem le
+  // "el project el 9: slug" + geyar el entry el 2olani lel slug/validation
+  const thisValidationMessage = (err: unknown): string => {
+    const details = err instanceof Error && 'details' in err
+      ? (err as { details?: { path: string; message: string }[] }).details
+      : undefined;
+    if (err instanceof Error && Array.isArray(details)) {
+      return details
+        .map((d) => {
+          const parts = d.path.split('.').filter(Boolean);
+          const field = parts[parts.length - 1] ?? d.path;
+          const entryIdx = collectionKey === 'projects' && parts.length >= 2 ? Number(parts[1]) + 1 : null;
+          const where = entryIdx ? `Project #${entryIdx}: ` : parts.length > 1 ? `${parts.slice(0, -1).join(' → ')}: ` : '';
+          const hint = field === 'slug'
+            ? `${where}the slug must be lowercase letters, numbers and dashes only (e.g. my-project-name)`
+            : `${where}${field}: ${d.message}`;
+          return hint;
+        })
+        .join(' · ');
+    }
+    return err instanceof Error ? err.message : 'Check the fields and try again.';
   };
 
   const preview = async () => {
@@ -470,7 +490,7 @@ function EditorView({ collectionKey, index, onBack }: { collectionKey: string; i
       const current = index !== null && data
         ? (() => { const arr = (data.items.find((i) => i.key === collectionKey)!.value as unknown as unknown[]).slice(); arr[index!] = value; return arr; })()
         : value;
-      // preview the published set with this entry/section replaced
+      // preview lel published set ma3 el entry/el section dee ma3-2ooda makan-ha
       const full = data!.items.reduce<Record<string, unknown>>((acc, i) => ({ ...acc, [i.key]: i.value }), {});
       const content = index !== null
         ? { ...full, [collectionKey]: current }
@@ -523,7 +543,7 @@ function EditorView({ collectionKey, index, onBack }: { collectionKey: string; i
   );
 }
 
-/* ------------------------------------------------------------ path helpers */
+/* ------------------------------------------------------------ el path helpers */
 function getPath(obj: Json, path: string): unknown {
   if (!path) return obj;
   return path.split('.').reduce<unknown>((acc, k) => (acc == null ? acc : (acc as Json)[k]), obj);
@@ -542,7 +562,7 @@ function setPath(obj: Json, path: string, value: unknown): Json {
   return clone;
 }
 
-/* ------------------------------------------------------------- field views */
+/* ------------------------------------------------------------- el field views */
 function SchemaFields({ fields, value, onChange }: { fields: FieldSpec[]; value: Json; onChange: (v: Json) => void }) {
   return (
     <div className="grid gap-5 md:grid-cols-2">
@@ -601,7 +621,7 @@ function FieldBuilder({ spec, value, onChange }: { spec: FieldSpec; value: unkno
   }
 }
 
-/* --------------------------------------------------------------- media UI */
+/* --------------------------------------------------------------- el media UI */
 function ImageField({ label, help, url, onChange }: { label: string; help?: string; url: string; onChange: (v: string) => void }) {
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
