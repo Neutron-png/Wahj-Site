@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * DEVELOPMENT-ONLY seed. Never run against production.
+ * Seed lel-development bas. Omran mat-runosh 3ala production.
  *
- * Creates demo users (admin@company.local / manager@company.local /
- * employee@company.local, password "ChangeMe-2026!") plus sample departments,
- * clients, projects, tasks, announcements and attendance history so the local
- * environment is immediately usable.
+ * Beye3mel users demo (admin@company.local / manager@company.local /
+ * employee@company.local, password "ChangeMe-2026!") + sample departments,
+ * clients, projects, tasks, announcements w attendance history 3ashan el local
+ * environment yekoon gehzez lel estekhdem fockl.
  *
  * Usage: npm run db:seed
  */
@@ -71,9 +71,17 @@ for (const person of DEMO) {
   await db.from('profiles').update({ full_name: person.fullName }).eq('id', userId);
 
   let empId;
-  const { data: emp } = await db.from('employees').select('id').eq('profile_id', userId).maybeSingle();
-  if (emp) {
-    empId = emp.id;
+  // el lookup by2awwal bel profile_id, w law mal2ah by-lawa7 bel employee_code
+  // (byhsal law el auth user etms7 w el employee row et-salek mn el seed el 2adim)
+  const { data: emp } = await db.from('employees').select('id, profile_id').or(`profile_id.eq.${userId},employee_code.eq.${person.code}`).limit(2);
+  const empMatch = (emp ?? []).find((e) => e.profile_id === userId) ?? (emp ?? [])[0];
+  if (empMatch) {
+    empId = empMatch.id;
+    if (empMatch.profile_id !== userId) {
+      // ne3eed el rabt lel profile el gded - dev seed bas
+      await db.from('employees').update({ profile_id: userId }).eq('id', empMatch.id);
+      console.log(`~ employee re-linked: ${person.email}`);
+    }
   } else {
     const { data: newEmp, error } = await db
       .from('employees')
@@ -101,22 +109,25 @@ for (const person of DEMO) {
   created.push({ ...person, userId, empId });
 }
 
-// managers setup
+// e3dad el managers
 const admin = created.find((c) => c.email === 'admin@company.local');
 const manager = created.find((c) => c.email === 'manager@company.local');
 if (manager) await db.from('employees').update({ manager_id: admin?.empId ?? null }).eq('id', manager.empId);
 if (admin) await db.from('departments').update({ head_id: admin.empId }).eq('id', deptIds['Management']);
 if (manager) await db.from('departments').update({ head_id: manager.empId }).eq('id', deptIds['Production']);
 
-// sample clients
-const { data: client } = await db
-  .from('clients')
-  .upsert({ name: 'Acme Real Estate (demo)', industry: 'Real Estate', status: 'active', email: 'hello@acme.example' }, { onConflict: 'name' })
-  .select()
-  .single();
-await db.from('client_contacts').upsert({ client_id: client.id, name: 'Demo Contact', email: 'contact@acme.example', is_primary: true }, { onConflict: 'id' }).select().single();
+// clients demo — clients.name mafeesh unique constraint fa upsret 3aleha
+// byfashel; ne3mel select-then-insert 3adi.
+let client = (await db.from('clients').select('id').eq('name', 'Acme Real Estate (demo)').maybeSingle()).data;
+if (!client) {
+  client = (await db.from('clients').insert({ name: 'Acme Real Estate (demo)', industry: 'Real Estate', status: 'active', email: 'hello@acme.example' }).select().single()).data;
+}
+let contact = (await db.from('client_contacts').select('id').eq('client_id', client.id).limit(1)).data?.[0];
+if (!contact) {
+  await db.from('client_contacts').insert({ client_id: client.id, name: 'Demo Contact', email: 'contact@acme.example', is_primary: true });
+}
 
-// sample project + tasks
+// project demo + tasks
 const { data: project } = await db
   .from('projects')
   .upsert(
@@ -150,14 +161,14 @@ if ((annCount ?? 0) === 0) {
   });
 }
 
-// attendance history (last 10 weekdays)
+// attendance history (akharen 10 ayam shoghl)
 if (employee) {
   const today = new Date();
   const rows = [];
   for (let i = 1; i <= 14 && rows.length < 10; i++) {
     const d = new Date(today);
     d.setDate(d.getDate() - i);
-    if (d.getDay() === 5 || d.getDay() === 6) continue; // SA/SA weekend
+    if (d.getDay() === 5 || d.getDay() === 6) continue; // agaza el gama3a (gom3a w sabt)
     const late = i % 5 === 0;
     rows.push({
       employee_id: employee.empId,
@@ -171,7 +182,7 @@ if (employee) {
   if (rows.length > 0) await db.from('attendance').upsert(rows, { onConflict: 'employee_id,work_date' });
 }
 
-// holidays
+// agazat rasmya
 const { count: holCount } = await db.from('calendar_events').select('id', { count: 'exact', head: true }).eq('event_type', 'holiday');
 if ((holCount ?? 0) === 0) {
   const y = new Date().getFullYear();

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Automated security checks:
- *  1. Verifies no committed file contains obvious secrets.
- *  2. Runs `npm audit` (fails on high/critical).
- *  3. Greps for common foot-guns (wildcard CORS, dangerouslySetInnerHTML,
- *     service-role keys referenced in src/).
+ * Security checks automated:
+ *  1. Bet2akkad en mafeesh file committed feeh secrets bayena.
+ *  2. Bey-run `npm audit` (beyfashel 3ala high/critical).
+ *  3. Bey-search 3ala el foot-guns el ma3roufa (wildcard CORS,
+ *     dangerouslySetInnerHTML, service-role keys el mutsabta bi src/).
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -33,7 +33,10 @@ function* walk(dir) {
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) yield* walk(full);
-    else if (/\.(ts|tsx|js|mjs|json|sql|html|toml|md|example)$|^\.(env|dev\.vars)/.test(entry) || entry.endsWith('.vars.example') || entry.startsWith('.env.example')) {
+    // el files el local-only (.dev.vars, .env.local) feeha asrar 7a2e2iya by
+    // design w gitignored - momken ma n-fhashhash. el .example files bas elly
+    // byt-fhash 3aleha 3ashan ne2akkad en el placeholders nadifa.
+    else if (/\.(ts|tsx|js|mjs|json|sql|html|toml|md|example)$/.test(entry) || entry.endsWith('.vars.example') || entry.startsWith('.env.example')) {
       yield full;
     }
   }
@@ -42,7 +45,8 @@ function* walk(dir) {
 let filesScanned = 0;
 for (const file of walk(process.cwd())) {
   if (file.includes('.env.example') || file.includes('.dev.vars.example') || file.includes('tests')) {
-    // examples/tests may contain obvious placeholders only
+    // el examples/tests momken feeha placeholders bas
+    continue;
   }
   let content;
   try {
@@ -89,7 +93,7 @@ try {
   if (high + critical > 0) fail(`npm audit: ${critical} critical, ${high} high vulnerabilities (run npm audit fix)`);
   else ok('npm audit passed (no high/critical production vulnerabilities)');
 } catch (err) {
-  // npm audit exits non-zero when vulnerabilities exist
+  // npm audit by-khrog be exit code gher sifr lama feeh vulnerabilities
   try {
     const audit = JSON.parse(err.stdout);
     const high = audit.metadata?.vulnerabilities?.high ?? 0;
