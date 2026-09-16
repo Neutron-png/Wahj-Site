@@ -8,6 +8,7 @@ import { renderSiteHtml, readPublishedContent, filterPublished } from './lib/sit
 import { parseBody } from './lib/validate';
 import { audit as auditLog } from './lib/audit';
 import { authMiddleware } from './middleware/auth';
+import { strictLimit } from './middleware/rate-limit';
 
 import site from './routes/site';
 import profile from './routes/profile';
@@ -32,7 +33,7 @@ import audit from './routes/audit';
 const app = new Hono<AppEnv>();
 
 // ---------------------------------------------------------- security headers ---
-// Applied to every response (API + SPA assets).
+// By-apply 3ala kol response (API + SPA assets).
 app.use('*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff');
@@ -42,7 +43,7 @@ app.use('*', async (c, next) => {
   if (c.env.ENVIRONMENT === 'production') {
     c.header('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   }
-  // Content-Security-Policy — built from the deployment's own Supabase origin.
+  // Content-Security-Policy — mabny men el deployment origin bet3 Supabase nafso.
   const sbx = (() => {
     try {
       return new URL(c.env.SUPABASE_URL).origin;
@@ -50,11 +51,17 @@ app.use('*', async (c, next) => {
       return 'https://supabase.co';
     }
   })();
+  // Fel local combined dev (DEPLOYMENT_ROLE 'all') el admin deployment by-serve
+  // kaman el public website ('/' w '/preview/:id'). El pages di motmessa 3ala el
+  // Worker-injected inline CMS script, fa me7taga nafs el script-src beta3 el
+  // public site deployment (worker/site.ts). El admin routes tefdol strict.
+  const isSiteRoute =
+    c.env.DEPLOYMENT_ROLE === 'all' && (c.req.path === '/' || c.req.path.startsWith('/preview/'));
   c.header(
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self'",
+      isSiteRoute ? "script-src 'self' 'unsafe-inline'" : "script-src 'self'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
@@ -85,8 +92,8 @@ app.use('/api/*', async (c, next) => {
 });
 
 // ----------------------------------------------------------- public endpoints ---
-// Registered BEFORE the route mounts so module-wide auth middleware never
-// applies to them.
+// By-register 3abel ma el route mounts 3ashan el module-wide auth middleware
+// 3atan ma yet-apply 3alehom abadan.
 app.get('/api/health', (c) => c.json({ ok: true, env: c.env.ENVIRONMENT }));
 app.get('/api/site', async (c) => {
   const content = filterPublished(await readPublishedContent(c.env));
@@ -96,14 +103,15 @@ app.get('/api/site', async (c) => {
 app.get('/api/site-url', (c) => c.json({ success: true, data: { siteUrl: c.env.SITE_URL ?? c.env.APP_URL } }));
 
 // ------------------------------------------------------------ route mounting ---
-// NOTE: route modules define their paths WITH the /api prefix (e.g. '/api/me'),
-// so they are mounted at '/' — mounting them at '/api' would double the prefix.
-// site must be mounted first: it registers the public, unauthenticated
-// GET /api/site before any module-wide auth middleware.
+// NOTE: el route modules bt7addad el paths bet3etha MA3 el /api prefix
+// (e.g. '/api/me'), fa byetrakbo 3and '/' — law etrakbo 3and '/api' el prefix
+// hayet3ad-dar (double prefix).
+// site lazem yetrakab el awal: by-register el public, unauthenticated
+// GET /api/site 3abel ay module-wide auth middleware.
 app.route('/', site);
-// integrations lazem yetrakab el awal: el Google OAuth callback bytgelo browser
-// redirect men 8er Authorization header, fa law etrakab ba3d ay module 3ando
-// use('/api/*', authMiddleware) haydreb 401. el module nafso by3mel auth per-route.
+// integrations lazem yetrakab el awal: el Google OAuth callback bytragge3 browser
+// redirect men gheyr Authorization header, fa law etrakab ba3d ay module 3ando
+// use('/api/*', authMiddleware) haydor 401. El module nafso by3mel auth per-route.
 app.route('/', integrations);
 app.route('/', profile);
 app.route('/', bootstrap);
@@ -124,8 +132,8 @@ app.route('/', settings);
 app.route('/', audit);
 
 // ------------------------------------------------------ CMS: site media library ---
-// Files for the public website live in the public `site-media` bucket so the
-// site can reference stable public URLs. Managed with site.manage permission.
+// El files beta3et el public website bet3eesh fel bucket el public `site-media`
+// 3ashan el site y2dr y-referenced stable public URLs. Managed be site.manage permission.
 app.get('/api/admin/media', authMiddleware, async (c) => {
   const auth = c.get('auth');
   if (!auth.permissions.has('site.manage')) throw Errors.forbidden();
@@ -143,7 +151,7 @@ app.get('/api/admin/media', authMiddleware, async (c) => {
   return success(c, items);
 });
 
-app.post('/api/admin/media/upload', authMiddleware, async (c) => {
+app.post('/api/admin/media/upload', authMiddleware, strictLimit, async (c) => {
   const auth = c.get('auth');
   if (!auth.permissions.has('site.manage')) throw Errors.forbidden();
   const body = await parseBody(
@@ -151,16 +159,24 @@ app.post('/api/admin/media/upload', authMiddleware, async (c) => {
     z.object({
       name: z.string().min(1).max(180),
       mimeType: z.string().regex(/^(image|video)\//),
-      sizeBytes: z.number().int().min(1).max(100 * 1024 * 1024),
-      dataBase64: z.string().min(1).max(140 * 1024 * 1024),
+      sizeBytes: z.number().int().min(1).max(25 * 1024 * 1024),
+      dataBase64: z.string().min(1).max(35 * 1024 * 1024),
     }),
+    40 * 1024 * 1024,
   );
   const safeName = body.name.replace(/[\\/]/g, '').trim();
   const bytes = Uint8Array.from(atob(body.dataBase64), (ch) => ch.charCodeAt(0));
+  // bn-verify en el decoded length = el declared size - law el etnein independently
+  // attacker-chosen el mismatch howa el classic memory-DoS primitive
+  if (bytes.byteLength !== body.sizeBytes) throw Errors.badRequest('Size mismatch between data and declared sizeBytes.');
   const db = serviceClient(c.env);
   const path = `${crypto.randomUUID()}-${safeName}`;
   const { error } = await db.storage.from('site-media').upload(path, bytes, { contentType: body.mimeType, upsert: false });
-  if (error) throw Errors.conflict('Upload failed: ' + error.message);
+  if (error) {
+    // el raw storage error by-reveal internals - bn-log w bn-reje3 generic
+    console.error('[media:upload-failed]', error.message);
+    throw Errors.conflict('Upload failed.');
+  }
   const url = db.storage.from('site-media').getPublicUrl(path).data.publicUrl;
   await auditLog(db, auth, 'media.upload', 'site_media', path, null, { name: safeName, size: bytes.byteLength });
   return success(c, { path, url, name: safeName }, 201);
@@ -178,8 +194,8 @@ app.delete('/api/admin/media/:name', authMiddleware, async (c) => {
 });
 
 // ------------------------------------------------------ CMS: draft preview ---
-// Stores a draft snapshot (site_previews) and returns a public-site URL that
-// renders it — works across the public/admin domain separation.
+// By-store el draft snapshot (site_previews) w by-ragga3 public-site URL
+// by-render el preview — byeshtaghal 3abra el public/admin domain separation.
 app.post('/api/admin/site/preview', authMiddleware, async (c) => {
   const auth = c.get('auth');
   if (!auth.permissions.has('site.manage')) throw Errors.forbidden();
@@ -197,16 +213,22 @@ app.post('/api/admin/site/preview', authMiddleware, async (c) => {
     .select('id')
     .single();
   if (error) throw Errors.internal('Could not create preview.');
-  const base = c.env.SITE_URL ?? c.env.APP_URL;
+  // el preview URL bytb2a environment-aware: fel local dev (DEPLOYMENT_ROLE
+  // 'all') bn-estakhdem origin el request nafso fa el button yfta7 el preview
+  // el LOCALI (8787), fel production byfdal 3ala el public site domain.
+  const base =
+    c.env.DEPLOYMENT_ROLE === 'all'
+      ? new URL(c.req.url).origin
+      : c.env.SITE_URL ?? c.env.APP_URL;
   const url = `${base}/preview/${row.id}${body.slug ? `#/work/${encodeURIComponent(body.slug)}` : ''}`;
   await auditLog(db, auth, 'site_content.preview', 'site_content', row.id, null, { slug: body.slug ?? null });
   return success(c, { url, expiresInSeconds: 1800 });
 });
 
 // ------------------------------------------------ public website (role-gated) ---
-// The public website is served by worker/site.ts on its own deployment. This
-// admin deployment only serves it when DEPLOYMENT_ROLE is 'all' (local dev),
-// so the production admin domain never exposes the public site or its routes.
+// El public website by-serve-o worker/site.ts 3ala deployment 8er. El admin
+// deployment da by-serve-o bas lamma DEPLOYMENT_ROLE tkoon 'all' (local dev),
+// 3ashan el admin domain fel production 3atan ma ye3rad el public site wala el routes beta3to.
 app.get('/', async (c) => {
   if (c.env.DEPLOYMENT_ROLE !== 'all') return c.redirect('/login', 302);
   const html = await renderSiteHtml(c.env, new URL(c.req.url).origin);
@@ -214,8 +236,8 @@ app.get('/', async (c) => {
   return c.html(html);
 });
 
-// Draft preview (local combined-dev only; production serves it on the public
-// deployment via worker/site.ts /preview/:id).
+// Draft preview (local combined-dev bas; fel production by-serve 3ala el public
+// deployment 3an tareek worker/site.ts /preview/:id).
 app.get('/preview/:id', async (c) => {
   if (c.env.DEPLOYMENT_ROLE !== 'all') return c.redirect('/login', 302);
   const { readPreviewContent } = await import('./lib/site-serve');
@@ -242,11 +264,11 @@ for (const [path, hash] of Object.entries({
   });
 }
 
-// Static assets are served by Cloudflare's asset layer; any non-API path that
-// reaches the worker (SPA deep links) is delegated to the assets binding.
+// El static assets by-serve-hom Cloudflare's asset layer; ay non-API path
+// yousel lel worker (SPA deep links) byetdelegate lel assets binding.
 app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw));
 
-// 404 for unknown API paths
+// 404 lel unknown API paths
 app.notFound((c) => {
   if (c.req.path.startsWith('/api')) {
     return c.json(errorBody('NOT_FOUND', 'Unknown API endpoint.'), 404);
@@ -262,8 +284,16 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
-  // Meeting reminder scheduler - Cron Trigger (every 5 minutes).
+  // Meeting reminder scheduler + site_previews cleanup - Cron Trigger (kol 5 minutes).
+  // el previews cleanup 3amad: el rows el expired 3andeha 30-minute TTL bas kanet
+  // bet-lef fel table lel abad (table growth DoS + stale draft leakage risk).
   scheduled: (_event: unknown, env: AppEnv['Bindings'], ctx: { waitUntil: (p: Promise<unknown>) => void }) => {
     ctx.waitUntil(runMeetingReminders(env));
+    ctx.waitUntil(
+      (async () => {
+        const { error } = await serviceClient(env).from('site_previews').delete().lt('expires_at', new Date().toISOString());
+        if (error) console.error('[cleanup:site_previews]', error.message);
+      })(),
+    );
   },
 };
