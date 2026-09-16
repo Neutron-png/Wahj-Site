@@ -1,5 +1,9 @@
-// Typed client for the Worker API. Every response is { success, data } or
+// typed client lel Worker API. kol response ya { success, data } ya
 // { success: false, error: { code, message, details? } }.
+// el import static hena 3amad — supabase.ts byt-import static men AuthContext
+// w AppLayout w gher homa, fa el dynamic import hena kan byganer mafeesh
+// chunk splitting w kan by-3mel warning fel build.
+import { supabase } from './supabase';
 
 export class ApiClientError extends Error {
   constructor(
@@ -39,7 +43,6 @@ export async function api<T = unknown>(
 }
 
 async function getAccessToken(): Promise<string | null> {
-  const { supabase } = await import('./supabase');
   const { data } = await supabase.auth.getSession();
   return data.session?.access_token ?? null;
 }
