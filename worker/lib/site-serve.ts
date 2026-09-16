@@ -2,17 +2,18 @@ import type { Env } from '../env';
 import { serviceClient } from './supabase';
 
 /**
- * Shared public-website serving logic.
+ * El serving logic el moshtarak beta3et el public-website.
  *
- * Used by:
- *  - worker/site.ts   (public deployment - the ONLY thing it serves)
- *  - worker/index.ts  (admin deployment - only when DEPLOYMENT_ROLE is 'all',
- *                      i.e. local development, so / still shows the website)
+ * By-esto3mlo:
+ *  - worker/site.ts   (public deployment - el 7aga el wa7eeda el by-serve-ha)
+ *  - worker/index.ts  (admin deployment - bas lamma DEPLOYMENT_ROLE tkoon 'all',
+ *                      ya3ni local development, 3ashan / yefdol by-weray el website)
  *
- * The original WAHJ static site lives at /site/* in the asset bundle. Public
- * document paths serve it with the published site_content injected before
- * app.js runs — the site renders database content while its source stays
- * untouched. `?preview=<id>` serves a stored draft snapshot instead.
+ * El static site el asly bet3 WAHJ 3ayesh 3and /site/* gowa el asset bundle. El
+ * public document paths by-serve-o bel site_content el published injected 3abel
+ * ma app.js y-run — el site by-render el content beta3 el database w el source
+ * beta3to byefdol 3ala ma howa. `?preview=<id>` by-serve el draft snapshot
+ * el stored badal keda.
  */
 
 const SITE_REDIRECTS: Record<string, string> = {
@@ -34,10 +35,10 @@ export function siteRedirect(path: string): string | null {
 // ---------------------------------------------------------------- content ---
 let contentCache: { data: Record<string, unknown>; expires: number } | null = null;
 let failureBackoffUntil = 0;
-const CONTENT_TTL = 5_000; // serving staleness ceiling after a publish
+const CONTENT_TTL = 5_000; // staleness ceiling ba3d el publish 3ashan el serving
 
-/** Called by the admin API after any site_content write so the change is
- *  visible immediately (same isolate). Cross-isolate staleness ≤ CONTENT_TTL. */
+/** By-call-ha el admin API ba3d ay write 3ala site_content 3ashan el taghyeer
+ *  yeban foran (nafs el isolate). El staleness 3abra el isolates ≤ CONTENT_TTL. */
 export function invalidateContentCache(): void {
   contentCache = null;
   failureBackoffUntil = 0;
@@ -59,7 +60,7 @@ export async function readPublishedContent(env: Env): Promise<Record<string, unk
   return content;
 }
 
-/** Draft projects (status: 'Draft') are never injected into the public site. */
+/** El draft projects (status: 'Draft') 3atan ma yet-injecto gowa el public site. */
 export function filterPublished(content: Record<string, unknown>): Record<string, unknown> {
   if (!Array.isArray(content.projects)) return content;
   return {
@@ -98,15 +99,17 @@ export async function renderSiteHtml(env: Env, origin: string, contentOverride?:
     console.error('[site:inject-failed]', err);
     content = {};
   }
-  // The site's data.js exposes UPPERCASE keys (PROJECTS, SERVICES, …) and app.js
-  // destructures them at boot — so the CMS content (lowercase keys) must be
-  // mapped onto the uppercase keys BEFORE app.js executes.
+  // El data.js beta3et el site bt3ardel UPPERCASE keys (PROJECTS, SERVICES, …) w app.js
+  // by-destructure-hom 3and el boot — fa el CMS content (lowercase keys) lazem
+  // yet-map 3ala el uppercase keys 3ABEL ma app.js y-execute.
   const inject = `<script>window.CMS_CONTENT=${JSON.stringify(content).replace(/</g, '\\u003c')};
 (function(){if(!window.CMS_CONTENT||!window.WAHJ_DATA)return;
 var M={company:'COMPANY',services:'SERVICES',capabilities:'CAPABILITIES',nav:'NAV',mega:'MEGA',clients:'CLIENTS',projects:'PROJECTS',categories:'CATEGORIES',process:'PROCESS',team:'TEAM',testimonials:'TESTIMONIALS'};
 Object.keys(M).forEach(function(k){if(window.CMS_CONTENT[k]!==undefined)window.WAHJ_DATA[M[k]]=window.CMS_CONTENT[k];});
 })();</script>`;
-  if (html.includes('<!--CMS_INJECT-->')) html = html.replace('<!--CMS_INJECT-->', inject);
-  else html = html.replace('<script src="/site/visuals.js">', `${inject}<script src="/site/visuals.js">`);
+  // el function replacer 3amad: string replacement by-interpret el $& / $' el
+  // gowa el CMS JSON — el function replacer by-inject el string verbatim
+  if (html.includes('<!--CMS_INJECT-->')) html = html.replace('<!--CMS_INJECT-->', () => inject);
+  else html = html.replace('<script src="/site/visuals.js">', () => `${inject}<script src="/site/visuals.js">`);
   return html;
 }

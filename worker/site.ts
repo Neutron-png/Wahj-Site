@@ -1,22 +1,22 @@
 import { Hono } from 'hono';
 import type { AppEnv } from './env';
 import { errorBody } from './lib/errors';
-import { renderSiteHtml, readPublishedContent, readPreviewContent } from './lib/site-serve';
+import { renderSiteHtml, readPublishedContent, readPreviewContent, filterPublished } from './lib/site-serve';
 
 /**
  * PUBLIC WEBSITE deployment entry point.
  *
- * This worker serves ONLY the public website:
- *   - the original WAHJ static site at / (with CMS content injected)
+ * El worker da by-serve el public website BAS:
+ *   - el static site el asly bet3 WAHJ 3and / (ma3ah CMS content injected)
  *   - GET /api/site  (public, read-only content endpoint)
  *   - GET /preview/:id (draft preview, time-limited snapshot)
  *
- * It deliberately does NOT expose:
- *   - the React admin/portal application (explicitly denied below)
- *   - any /api/admin/*, /api/auth/* or authenticated endpoints
- *   - the Supabase service-role capabilities beyond reading site_content
+ * By-design ma by3radsh (deliberately does NOT expose):
+ *   - el React admin/portal application (mrafda sara7tan t7t)
+ *   - ay /api/admin/*, /api/auth/* aw authenticated endpoints
+ *   - Supabase service-role capabilities ma3ada reading site_content
  *
- * Deploy with: wrangler deploy -c wrangler.site.jsonc
+ * Deploy b: wrangler deploy -c wrangler.site.jsonc
  */
 const app = new Hono<AppEnv>();
 
@@ -47,9 +47,9 @@ app.use('*', async (c, next) => {
 });
 
 // ── EXPLICIT DENY: admin / portal / auth routes ──
-// Defense-in-depth: even though the dist-site/ bundle doesn't contain the
-// admin React SPA, we block these paths at the worker level so the SPA
-// fallback can never accidentally serve a stale admin build.
+// Defense-in-depth: 7ata law el dist-site/ bundle ma fehash el admin
+// React SPA aslan, bnblock el paths di 3and el worker level 3ashan el SPA
+// fallback 3atan ma ye2dr y-serve stale admin build bel ghalat.
 const DENIED_PREFIXES = [
   '/admin', '/app/', '/app', '/login', '/setup', '/forgot-password',
   '/reset-password', '/dashboard', '/api/admin', '/api/auth',
@@ -62,25 +62,27 @@ const DENIED_PREFIXES = [
 ];
 
 app.on(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], '/api/*', async (c, next) => {
-  // only /api/site is allowed on the public deployment
+  // bas /api/site el masmo7 biha 3ala el public deployment
   if (c.req.path === '/api/site') return next();
   return c.json(errorBody('FORBIDDEN', 'Not available on the public deployment.'), 403);
 });
 
 for (const prefix of DENIED_PREFIXES) {
-  if (prefix.startsWith('/api')) continue; // handled above
+  if (prefix.startsWith('/api')) continue; // handled fo2
   app.all(prefix + '/*', (c) => c.json(errorBody('FORBIDDEN', 'Not available on the public deployment.'), 403));
   app.all(prefix, (c) => c.json(errorBody('FORBIDDEN', 'Not available on the public deployment.'), 403));
 }
 
 // ── public content endpoint ──
 app.get('/api/site', async (c) => {
-  const content = await readPublishedContent(c.env);
+  // filterPublished 3amad: el Draft projects ma-kenozhomsh y-t-nashor anonymous
+  // 3ala el public deployment (nafs el filter el HTML renderer by-esta3melo)
+  const content = filterPublished(await readPublishedContent(c.env));
   c.header('Cache-Control', 'public, max-age=60');
   return c.json({ success: true, data: content });
 });
 
-// ── legacy path redirects into the hash router ──
+// ── legacy path redirects gowa el hash router ──
 for (const [path, hash] of Object.entries({
   '/work': '#/work',
   '/services': '#/services',
