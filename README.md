@@ -93,22 +93,22 @@ The original WAHJ site is **never modified**. It lives in `public/site/` and the
 | Route | Behavior |
 |---|---|
 | `/` , `/services`, `/work`, … | Original site pages with CMS content injected |
-| `/api/site` | **Read-only** JSON of published content. The *only* API route allowed. |
-| `/api/site/preview/:id` | Draft snapshot (site_previews table, 30-min TTL, token required) |
+| `/api/site` | **Read-only** JSON of published content (draft projects filtered). The *only* API route allowed. |
+| `/preview/:id` | Draft snapshot (site_previews table, 30-min TTL, unguessable UUIDv4) |
 | `/admin/*`, `/app/*`, `/login`, `/api/auth/*`, `/api/admin/*`, … | **403 Forbidden** — explicit deny list in the worker |
 | Legacy paths (`/work.html`, `/services.html`…) | Redirected into the hash router |
 
 ### Media pipeline
 
-CMS images upload to the **public `site-media` bucket** (images + video only, 100 MB cap, sanitized filenames). The public site references them by URL. Upload/delete requires the `site.manage` permission.
+CMS images upload to the **public `site-media` bucket** (images + video only, 25 MB cap, SVG excluded to prevent stored XSS, sanitized filenames, decoded-size verified). The public site references them by URL. Upload/delete requires the `site.manage` permission.
 
 ### Publishing & drafts
 
 | Action | What happens |
 |---|---|
-| Edit in CMS | Changes saved to `site_content` with `published=false` |
-| **Preview** | Worker renders a full HTML snapshot server-side (service role) → stored in `site_previews` → viewer gets `/preview/<id>` link, valid 30 minutes. Employee sees drafts; the public never does. |
-| **Publish** | `published=true` atomically → the public site cache busts and shows new content. Every publish is audit-logged. |
+| Edit in CMS | Changes validated (Zod) and saved to `site_content` — URL fields are scheme-checked (`http(s)` only, `javascript:` rejected) |
+| **Preview** | A full draft snapshot is stored in `site_previews` → the editor opens `/preview/<id>`; in local dev the link points at `127.0.0.1:8787`, in production at the public domain. Valid 30 minutes, auto-cleaned by the cron |
+| **Publish** | Content goes live on the site immediately — the worker's 5s content cache is the max staleness. Every publish is audit-logged |
 
 ---
 
@@ -176,12 +176,12 @@ Users can't deactivate themselves, change their own email, approve their own lea
 ### Layer 1 — Worker API (every route, no exceptions)
 
 ```
-Request → JWT verify (local JWKS + remote fallback)
+Request → JWT verify (local JWKS + remote fallback that re-reads the AAL claim)
         → account is_active? (403 otherwise)
-        → MFA AAL2 required for privileged roles? (403 MFA_REQUIRED)
+        → MFA AAL2 required for privileged roles? (403 MFA_REQUIRED — enforced before AND after the auth cache)
         → has_permission(user, action)? (403)
         → resource ownership / audience check (no IDOR)
-        → Zod schema validation (body + query)
+        → Zod schema validation (body + query, size-capped)
         → handler (service-role DB access, server only)
         → audit log write
 ```
@@ -209,10 +209,10 @@ Every policy includes `is_active_user()` — **disabling an employee instantly e
 
 | Control | Detail |
 |---|---|
-| Rate limiting | 20 req/min on login-event, change-password, bootstrap, revoke-sessions; structured 429s |
-| Input validation | Zod on 100% of inputs; `sanitizeSearch()` strips SQL metacharacters; single-field `.ilike()` instead of interpolable `.or()` |
+| Rate limiting | 20 req/min (per-isolate) on login-event, change-password, bootstrap, revoke-sessions **and media upload**; 429s are structured |
+| Input validation | Zod on 100% of inputs with a 5 MB default body cap; `sanitizeSearch()` strips SQL metacharacters; single-field `.ilike()` instead of interpolable `.or()` |
 | Filename sanitization | Path traversal, control chars stripped, 200-char cap, `{uuid}-{safe-name}` storage keys |
-| File uploads | MIME allowlist + size caps (25 MB docs / 100 MB media) |
+| File uploads | MIME allowlist + size caps (25 MB docs / 25 MB media) + decoded-size verification |
 | Errors | Always structured `{success:false, error:{code,message}}` — no stack traces, no SQL, no internals |
 | Headers | CSP, HSTS (prod), `X-Content-Type-Options: nosniff`, frame-deny, referrer-policy, Permissions-Policy |
 | CORS | Explicit allowlist — no wildcards, ever |
@@ -254,8 +254,10 @@ Every policy includes `is_active_user()` — **disabling an employee instantly e
 │   ├── integrations/       Google Calendar OAuth, email abstraction
 │   └── lib/                supabase clients, crypto (AES-GCM/HMAC), audit,
 │                           validation, site-serve (CMS injection engine)
-├── supabase/migrations/    0001…0013 SQL migrations (schema, RBAC, RLS,
-│                           storage, audit, calendar, MFA)
+├── supabase/migrations/    0001…0019 SQL migrations (schema, RBAC, RLS,
+│                           storage, audit, calendar, MFA + 0014-0019
+│                           security hardening: FK indexes, with-check fixes,
+│                           RBAC helpers moved to the non-exposed `rbac` schema)
 ├── scripts/                migrations, seed, bootstrap-admin, backup,
 │                           security-check, build-site
 ├── tests/                  unit (vitest) + api + rls + pentest + pentest-site
@@ -330,7 +332,7 @@ GOOGLE_REDIRECT_URI=http://127.0.0.1:8787/api/integrations/google/callback
 npm run db:migrate
 ```
 
-Applies `supabase/migrations/0001…0013` in order: tables → indexes → RBAC tables + seeded 6 roles / 54 permissions → RLS policies on every table → storage buckets + policies → audit/login triggers → calendar tables → MFA columns. Idempotent — safe to re-run.
+Applies `supabase/migrations/0001…0019` in order: tables → indexes → RBAC tables + seeded 6 roles / 54 permissions → RLS policies on every table → storage buckets + policies → audit/login triggers → calendar tables → MFA columns → security hardening (FK indexes, with-check fixes, `rbac` schema for SECURITY DEFINER helpers, storage-policy tightening). Idempotent — safe to re-run.
 
 ### 5 · Create the first admin (fail-closed)
 
@@ -415,7 +417,7 @@ Login → portal at `/login`. First admin should enroll MFA at `/app/security` (
 
 ## Database Schema
 
-13 migrations. Highlights:
+19 migrations. Highlights:
 
 | Domain | Tables |
 |---|---|
@@ -550,9 +552,15 @@ The local credentials (`127.0.0.1:8787`) **will not work in production**. Do thi
 ## Known Limitations
 
 - Rate limiting is per-isolate (in-memory) — appropriate for a ~10-person team; add Cloudflare WAF rules for global limits.
+- Leaked-password protection (HaveIBeenPwned) requires the Supabase **Pro plan** — enable it from Authentication → Providers → Email when upgrading.
+- 7 RBAC helper functions (`has_permission`, `is_active_user`, …) are `SECURITY DEFINER` and executable by `authenticated` by design (the RLS policies call them); they were moved out of the REST-exposed `public` schema into `rbac` so they can't be invoked via PostgREST RPC.
 - Google sync pulls on demand (sync button + status check), not webhooks.
 - "Late" attendance uses the configured company timezone (default `Asia/Riyadh`).
 - Employees see the directory; private fields (phone, emergency contact, last login) require `employees.view_all`.
+
+## Security posture (2026-09 hardening pass)
+
+All findings from a full audit (static review + 5 live test suites + Supabase advisor) are fixed: MFA cache-bypass, unauthenticated bootstrap claim, privilege escalation via employee creation, cross-user document reads, public-site XSS sinks, draft-project leakage on the public `/api/site`, media-upload DoS, RLS `with check (true)` gaps, `site_previews` retention, and body-size caps. Code comments are written in Franco-Egyptian Arabic throughout.
 
 ## License
 
