@@ -4,15 +4,15 @@ import { Errors } from '../lib/errors';
 
 type Bucket = { count: number; resetAt: number };
 
-// Per-isolate in-memory sliding window. For a ~10 person internal tool this is
-// effective; it is also belt-and-braces with Cloudflare's edge-level protections.
-// Documented limitation: counters are not shared across isolates/PoPs.
+// Per-isolate in-memory sliding window. Lel internal tool beta3 ~10 nas da
+// effective; w kaman belt-and-braces ma3 el edge-level protections beta3et Cloudflare.
+// Documented limitation: el counters mosh by-share 3abra isolates/PoPs.
 const buckets = new Map<string, Bucket>();
 
 export function rateLimit(opts: { windowMs: number; max: number; key: (c: Context<AppEnv>) => string }) {
   return async (c: Context<AppEnv>, next: Next) => {
     if (buckets.size > 10_000) {
-      // crude memory guard
+      // guard memory khash
       const now = Date.now();
       for (const [k, v] of buckets) if (v.resetAt < now) buckets.delete(k);
     }
