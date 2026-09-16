@@ -5,10 +5,10 @@
   "type": "module",
   "description": "WAHJ company management platform - public site, employee portal, admin dashboard on Cloudflare Workers + Supabase",
   "scripts": {
-    "dev": "npm-run-all --parallel dev:worker dev:web",
-    "dev:web": "vite",
-    "dev:worker": "wrangler dev --port 8787 --test-scheduled",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "dev": "node init && npm-run-all --parallel dev:worker dev:web",
+    "dev:web": "node init && vite",
+    "dev:worker": "node init && wrangler dev --port 8787 --test-scheduled",
+    "build": "node init && tsc -p tsconfig.json --noEmit && vite build",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "deploy:staging": "npm run build && wrangler deploy --env staging",
@@ -25,7 +25,7 @@
     "bootstrap:admin": "node scripts/bootstrap-admin.mjs",
     "backup": "node scripts/backup.mjs",
     "security:check": "node scripts/security-check.mjs",
-    "build:site": "node scripts/build-site.mjs",
+    "build:site": "node init && node scripts/build-site.mjs",
     "deploy:site": "node scripts/build-site.mjs && wrangler deploy -c wrangler.site.jsonc",
     "preview:site": "node scripts/build-site.mjs && wrangler dev -c wrangler.site.jsonc --port 8788"
   },
