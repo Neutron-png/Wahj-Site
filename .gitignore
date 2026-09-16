@@ -7,9 +7,6 @@ dist-site/
 .wrangler/
 
 # Environment - NEVER commit real credentials
-.env
-.env.local
-.env.production
 .dev.vars
 .dev.vars.local
 *.pem
@@ -23,5 +20,5 @@ backups/
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/
 *.log
+config.bat
