@@ -1,9 +1,9 @@
 /* ============================================================================
    WAHJ — APPLICATION
-   Hash router + views + interaction layer. No framework, no build step.
-   Routes map 1:1 to the structure in the brief, so porting to Next.js is a
-   file-per-route move: every view below is already a pure render function of
-   the data layer.
+   Hash router + views + interaction layer. Mafesh framework, mafesh build step.
+   El routes mat-masa 1:1 lel structure fel brief, fa el porting le Next.js
+   howa move file-per-route: kol view taht aslan pure render function
+   beta3et el data layer.
    ========================================================================== */
 (function () {
   'use strict';
@@ -53,13 +53,13 @@
   }
 
   /* Editorial layout engine.
-     The portfolio must never be an equal grid, but it must also never leave
-     holes when a filter changes the item count. Each pattern below sums to a
-     full 12-column row (the 'lg' + 'md' + 'md' pattern fills two rows, with
-     the big card spanning both), so any list length tiles cleanly while
-     still producing varied sizes and aspect ratios. */
+     El portfolio lazm omr ma tkoon equal grid, bas lazm kaman omr ma tseeb
+     7ofr lamma el filter by-ghayyar 3adad el items. Kol pattern taht by-gma3
+     row kamel 12 columns (el pattern 'lg' + 'md' + 'md' by-malle rowyn, w
+     el card el kabira 3amel span 3alehom el etnein), fa ay tol lel list
+     by-atsab nazif w la tazal by-dawwar 7agm w aspect ratios mot-tanawo3. */
   const PATTERNS = [
-    ['lg', 'md', 'md'],   /* 7×2 hero + two 5-wide stacked beside it */
+    ['lg', 'md', 'md'],   /* 7×2 hero + etnein 5-wide mat-3akomeen ganbo */
     ['half', 'half'],     /* 6 + 6 */
     ['sm', 'sm', 'sm'],   /* 4 + 4 + 4 */
     ['wide', 'md']        /* 7 + 5 */
@@ -101,17 +101,17 @@
 
   const placeholderNote = (text) => `<span class="placeholder-note">${esc(text)}</span>`;
 
-  /* One pass of the client logo strip. The marquee renders it twice; the
-     second copy is aria-hidden so screen readers hear the list once. */
+  /* Pasa wa7da beta3et el client logo strip. El marquee by-render-aha marratein;
+     el noskha el tania aria-hidden 3ashan el screen readers yesma3o el list marra wa7da. */
   function trustSet(duplicate) {
     const L = window.WAHJ_LOGOS || {};
     return `<div class="trust-set"${duplicate ? ' aria-hidden="true"' : ''}>` +
       CLIENTS.map((c) => {
         const art = c.logoKey && L[c.logoKey];
         if (art) {
-          /* hr keeps the optical scaling baked into the artwork: a stacked
-             lockup stays taller than a wide wordmark instead of every mark
-             being squashed to one height. */
+          /* el hr by-7afaz 3ala el optical scaling elly mat-baksa fel artwork: el
+             lockup el mat-3akom by-fdal atwal men el wordmark el 3ared bedal ma
+             kol mark y-koon mat-dasoos lel tol wa7da. */
           const hr = art.hr || 1;
           return `<div class="trust-mark"><img src="${art.src}" alt="${duplicate ? '' : esc(art.name)}"` +
                  ` width="${art.w}" height="${art.h}" style="height:calc(var(--mark-h) * ${hr.toFixed(4)})"` +
@@ -457,7 +457,7 @@
       <div class="svc-hero-scrim"></div>
       <div class="svc-hero-body"><div class="wrap">
         <a class="pback" href="#/services" style="margin-bottom:1.6rem"><span>←</span> All Services</a>
-        <h1 class="rv">${headlineLines(s.titleLines)}</h1>
+        <h1 class="rv">${headlineLines(s.titleLines.map(esc))}</h1>
         <p class="lede rv rv-d2" style="margin-top:1.8rem;max-width:46ch">${esc(s.lede)}</p>
       </div></div>
     </section>
@@ -921,10 +921,10 @@
 
   /* -------------------------------------------------- concept → reality */
     /* ------------------------------------------------------ gallery slider */
-  /* Auto-playing, swipeable media slider for the project gallery.
-     Same design language as the rest of the system: thin borders, the shared
-     easing curve, mono counter, circular arrows. Videos play while their slide
-     is active and the auto-advance waits for them to finish. */
+  /* Auto-playing, swipeable media slider lel project gallery.
+     Nafs el design language beta3et ba2i el system: borders ra2i3a, el easing
+     curve el moshtarak, mono counter, sehom dayera. El videos by-sho3lo w slide
+     beta3hom active, w el auto-advance by-estannahom ykhalso. */
   function mountGallerySlider() {
     const root = $('#galSlider');
     if (!root) return;
@@ -963,10 +963,10 @@
       timer = 0;
       if (total <= 1) return;
       const activeVideo = videos.find((v) => Number(v.dataset.galVideo) === index);
-      // while a video slide is playing, let it finish before advancing
+      // lamma slide beta3 video sha3'ala, khallih takhlas 2abl el advancing
       if (activeVideo && !activeVideo.paused) {
         activeVideo.addEventListener('ended', next, { once: true });
-        // safety net: if play() was blocked, keep the slider moving
+        // safety net: law play() et-fablat, khalli el slider fdal yet7arrek
         timer = setInterval(next, 15000);
         return;
       }
@@ -983,8 +983,8 @@
     /* swipe / drag */
     root.addEventListener('pointerdown', (e) => {
       if (total <= 1 || e.button !== 0) return;
-      // let the arrows / dots handle their own clicks — a drag here would
-      // capture the pointer and swallow their click events
+      // khalli el arrows / dots t3amel m3a clicks beta3ha — drag hena hay-a5od
+      // el pointer w hay-bala3 click events beta3hom
       if (e.target.closest('.gal-nav, .gal-dot')) return;
       dragging = true;
       startX = e.clientX;
@@ -1048,14 +1048,14 @@
   }
 
   /* ------------------------------------------- 3D modeling stage renderer */
-  /* One asset, four treatments. Not four different pictures: the same
-     projected geometry rendered as wireframe, untextured solid, materialed
-     and finally lit + graded. */
+  /* Asset wa7da, arb3a treatments. Mesh arb3a sowar mokhtalefa: nafs el
+     projected geometry elly by-render wireframe, solid men gher textures,
+     materialed, w fe el akher lit + graded. */
   function mountStages() {
     const cells = $$('[data-stagecanvas]');
     if (!cells.length) return;
 
-    /* a simple product-like form: a rounded, chamfered block on a plinth */
+    /* shakl basit shabeh bel product: block mat-dawar w chamfered fo2i plinth */
     const geo = buildBlock();
 
     cells.forEach((cv) => {
@@ -1076,8 +1076,8 @@
       }
       let dim = size();
 
-      /* one shared clock across all four cells — it must read as the same
-         asset at the same moment, not four unrelated spins */
+      /* clock wa7da moshtarak 3abr kol el arb3a cells — lazm yban nafs el asset
+         fel nafs el la7za, mesh arb3a spins mafish benhom 3elaqa */
       function frame(ts) {
         drawBlock(ctx, dim.w, dim.h, geo, mode, ts / 1000);
         raf = vis ? requestAnimationFrame(frame) : 0;
@@ -1098,16 +1098,16 @@
   }
 
   function buildBlock() {
-    /* unit block with a chamfer, subdivided so the wireframe has density */
+    /* unit block 3andha chamfer, subdivided 3ashan el wireframe ya7od density */
     const verts = [], faces = [];
-    const S = 3; /* subdivisions per edge */
+    const S = 3; /* subdivisions lel edge kolaha */
     const push = (x, y, z) => { verts.push([x, y, z]); return verts.length - 1; };
     const grid = [];
     for (let i = 0; i <= S; i++) {
       grid[i] = [];
       for (let j = 0; j <= S; j++) grid[i][j] = {};
     }
-    /* build the 6 faces of a cube as subdivided quads */
+    /* ebni el 6 faces beta3et cube ka subdivided quads */
     const dirs = [
       ['z', 1], ['z', -1], ['x', 1], ['x', -1], ['y', 1], ['y', -1]
     ];
@@ -1121,11 +1121,11 @@
           if (axis === 'z') p = [u, v, s];
           else if (axis === 'x') p = [s, u, v];
           else p = [u, s, v];
-          /* chamfer: pull vertices toward a sphere slightly */
+          /* chamfer: seb el vertices te3dem 3ala sphere shwaya */
           const L = Math.hypot(p[0], p[1], p[2]);
           const k = 0.20;
           p = p.map((c) => c * (1 - k) + (c / L) * k * 1.35);
-          p[1] *= 1.18; /* slightly taller than wide — reads as a product */
+          p[1] *= 1.18; /* atwal shwaya men el 3ord — by-ban ka product */
           idx[i][j] = push(p[0], p[1], p[2]);
         }
       }
@@ -1140,7 +1140,7 @@
 
   function drawBlock(ctx, W, H, geo, mode, t) {
     ctx.clearRect(0, 0, W, H);
-    /* background per stage: technical for wireframe, cinematic for render */
+    /* background lel stage kol wahda: technical lel wireframe, cinematic lel render */
     if (mode === 0) {
       ctx.fillStyle = '#0a0a0c'; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
@@ -1170,7 +1170,7 @@
       return { x: cx + X * sc * persp, y: cy - Y2 * sc * persp, z: Z2, sx: X, sy: Y2, sz: Z2 };
     });
 
-    /* ground shadow on the finished render */
+    /* ground shadow 3ala el render el mkhallas */
     if (mode === 3) {
       const sg = ctx.createRadialGradient(cx, cy + sc * 1.12, 0, cx, cy + sc * 1.12, sc * 1.5);
       sg.addColorStop(0, 'rgba(0,0,0,.72)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1179,11 +1179,11 @@
       ctx.arc(0, 0, sc * 1.5, 0, Math.PI * 2); ctx.fillStyle = sg; ctx.fill(); ctx.restore();
     }
 
-    /* The solid is convex and centred on the origin, so the outward normal of
-       a face is simply the direction of its centre. That is orientation-proof,
-       unlike a winding-derived normal (the six faces of the block are not
-       wound consistently). Faces are then painted far → near, which removes
-       the need to cull at all. */
+    /* El solid convex w mat-masas 3ala el origin, fa el outward normal beta3et
+       el face howa bas et-tigaha beta3et el markaz beta3o. Di orientation-proof,
+       mokhtalefa 3an el winding-derived normal (el sett faces beta3o el block
+       mesh wound-consistent). El faces ba3dein by-et-painto men ba3d → 2orayeb,
+       w da by-shil el 7aga lel culling khales. */
     const polys = geo.faces.map((f) => {
       const [a, b, c, d] = f;
       const pa = P[a], pb = P[b], pc = P[c], pd = P[d];
@@ -1202,24 +1202,24 @@
       ctx.closePath();
 
       if (mode === 0) {
-        /* wireframe — back faces dimmer, so depth still reads */
+        /* wireframe — el back faces a3tam, 3ashan el depth yfdal mafhoom */
         ctx.strokeStyle = p.facing ? 'rgba(190,225,255,.62)' : 'rgba(190,225,255,.13)';
         ctx.lineWidth = p.facing ? 1 : 1;
         ctx.stroke();
         return;
       }
 
-      /* ld points toward the key light (upper right, slightly toward camera) */
+      /* el ld by-waggah lel key light (fokh 3al yameen, shwaya 3al camera) */
       const ndl = Math.max(0, p.n[0] * ld[0] + p.n[1] * ld[1] + p.n[2] * ld[2]);
 
       if (mode === 1) {
-        /* untextured solid — clay */
+        /* solid men gher textures — clay */
         const v = Math.round(38 + ndl * 92);
         ctx.fillStyle = `rgb(${v},${v},${v + 2})`;
         ctx.fill();
         ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .6; ctx.stroke();
       } else if (mode === 2) {
-        /* material — dark polished, tinted, no finishing light yet */
+        /* material — dark polished, tinted, mafish finishing light lesa */
         const base = 10 + ndl * 44;
         ctx.fillStyle = `rgb(${Math.round(base)},${Math.round(base * 1.04)},${Math.round(base * 1.16)})`;
         ctx.fill();
@@ -1228,7 +1228,7 @@
           ctx.fill();
         }
       } else {
-        /* final render — material + specular + fresnel + rim */
+        /* el final render — material + specular + fresnel + rim */
         const base = 8 + ndl * 40;
         ctx.fillStyle = `rgb(${Math.round(base)},${Math.round(base * 1.05)},${Math.round(base * 1.2)})`;
         ctx.fill();
@@ -1240,7 +1240,7 @@
     });
 
     if (mode === 3) {
-      /* grade: bloom + grain, matching the rest of the site's finish */
+      /* el grade: bloom + grain, mat-zayen m3a ba2i el finish beta3et el site */
       const bl = ctx.createRadialGradient(W * 0.62, H * 0.26, 0, W * 0.62, H * 0.26, Math.max(W, H) * 0.6);
       bl.addColorStop(0, 'rgba(200,228,255,.07)'); bl.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H); ctx.restore();
@@ -1273,7 +1273,7 @@
   /* ============================================================== SHELL */
   function buildShell() {
     /* nav */
-    $('#navLinks').innerHTML = NAV.map((n) => `<li><a href="${n.href}"${n.mega ? ' data-mega' : ''}>${esc(n.label)}</a></li>`).join('');
+    $('#navLinks').innerHTML = NAV.map((n) => `<li><a href="${esc(n.href)}"${n.mega ? ' data-mega' : ''}>${esc(n.label)}</a></li>`).join('');
 
     /* mega menu */
     $('#megaInner').innerHTML = MEGA.map((g) => `
@@ -1292,12 +1292,12 @@
 
     /* mobile menu */
     $('#mobile').innerHTML =
-      NAV.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join('') +
+      NAV.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join('') +
       `<div class="mobile-sub">${SERVICES.map((s) => `<a href="#/services/${esc(s.id)}">${esc(s.title)}</a>`).join('')}</div>`;
 
     /* footer */
     $('#footAbout').textContent = COMPANY.intro;
-    $('#footNav').innerHTML = NAV.map((n) => `<li><a href="${n.href}">${esc(n.label)}</a></li>`).join('');
+    $('#footNav').innerHTML = NAV.map((n) => `<li><a href="${esc(n.href)}">${esc(n.label)}</a></li>`).join('');
     $('#footServices').innerHTML = SERVICES.map((s) => `<li><a href="#/services/${esc(s.id)}">${esc(s.title)}</a></li>`).join('');
     const c = COMPANY.contact;
     $('#footContact').innerHTML = c.placeholder
@@ -1308,7 +1308,7 @@
          <a class="fi" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>
          <div class="fi">${esc(c.city)}</div>`;
     $('#footSocial').innerHTML = c.social.map((s) =>
-      `<a href="${s.url || '#/contact'}" aria-label="${esc(s.label)}"${s.url ? ' target="_blank" rel="noopener"' : ''}>${esc(s.label[0])}</a>`
+      `<a href="${esc(s.url || '#/contact')}" aria-label="${esc(s.label)}"${s.url ? ' target="_blank" rel="noopener"' : ''}>${esc(s.label[0])}</a>`
     ).join('');
     $('#year').textContent = new Date().getFullYear();
   }
@@ -1403,13 +1403,13 @@
       setTimeout(() => { if (bgInst) bgInst.destroy(); l.remove(); }, 800);
     };
     if (REDUCED) { done(); return; }
-    /* the brand key visual behind the mark — same composition as the brand book */
+    /* el brand key visual wara el mark — nafs el composition beta3et el brand book */
     if (bg && V) bgInst = V.renderVisual(bg, { visual: 'signature', k: 'loader' });
     requestAnimationFrame(() => { fill.style.width = '100%'; });
     const finish = () => setTimeout(done, 220);
     if (document.readyState === 'complete') setTimeout(finish, 780);
     else window.addEventListener('load', () => setTimeout(finish, 620));
-    setTimeout(done, 2600); /* hard cap — never trap the user behind a loader */
+    setTimeout(done, 2600); /* hard cap — omr ma n7abes el user wara loader */
   }
 
   /* ================================================================ BOOT */
