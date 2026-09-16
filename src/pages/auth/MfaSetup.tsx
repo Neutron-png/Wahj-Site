@@ -7,22 +7,21 @@ import { Badge, Button, Card, CardContent, Field, Input } from '../../components
 import { Wordmark } from '../../components/Wordmark';
 
 /**
- * MFA enrollment / challenge gate.
+ * Gate bta3 el MFA enrollment / challenge.
  *
- * Privileged roles (super_admin, ceo, hr_manager, finance_manager) are refused
- * by the worker with 403 MFA_REQUIRED until their session reaches AAL2. This
- * screen talks DIRECTLY to Supabase Auth (no worker involvement):
- *   - no factor yet  → TOTP enrollment (secret + verify)
- *   - factor exists  → challenge & verify
- * After a successful verification the session is refreshed (token carries
- * aal2) and the app loads normally.
+ * El roles el 2emtiyazeya (super_admin, ceo, hr_manager, finance_manager) el worker
+ * by-rafod-ha bel 403 MFA_REQUIRED le7ad ma el session bta3hom te-wesel AAL2. El screen
+ * dah by-tekallem Supabase Auth 3ala tool (el worker ma-d5al4 fel 7aga dee):
+ *   - lesa ma-fe4 factor → TOTP enrollment (secret + verify)
+ *   - el factor mawgood → challenge & verify
+ * Ba3d el verification el na7a7a el session by-t-3adda refresh (el token by-7amel
+ * aal2) w el app by-load 3ady.
  */
 export default function MfaSetupPage() {
   usePageTitle('Two-Factor Authentication');
   const { refreshMe, signOut } = useAuth();
   const [phase, setPhase] = useState<'loading' | 'enroll' | 'challenge'>('loading');
   const [factorId, setFactorId] = useState<string | null>(null);
-  const [challengeId, setChallengeId] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [code, setCode] = useState('');
@@ -40,7 +39,7 @@ export default function MfaSetupPage() {
       const totp = (data?.all ?? []).find((f: Factor) => f.status === 'verified' || f.factor_type === 'totp');
       if (totp) {
         setFactorId(totp.id);
-        setPhase('challenge'); // already enrolled — verify to elevate to AAL2
+        setPhase('challenge'); // enroll 5alas men 2abl — verify 3ashan nerfa3 el session lel AAL2
       } else {
         setPhase('enroll');
       }
@@ -61,7 +60,7 @@ export default function MfaSetupPage() {
         setQr(data.totp.qr_code ?? null);
         setSecret(data.totp.secret ?? null);
       }
-      setPhase('enroll'); // stays on enroll until verified below
+      setPhase('enroll'); // bet-fdal 3ala enroll le7ad ma el verify ta7t ye5los
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Enrollment failed.');
     } finally {
@@ -75,17 +74,19 @@ export default function MfaSetupPage() {
     setBusy(true);
     setError(null);
     try {
-      let challenge: string | null = challengeId;
-      if (!challenge) {
-        const { data: ch, error: chErr } = await supabase.auth.mfa.challenge({ factorId });
-        if (chErr) throw chErr;
-        challenge = ch.id;
-        setChallengeId(ch.id);
-      }
-      const { error: vErr } = await supabase.auth.mfa.verify({ factorId, challengeId: challenge, code: code.replace(/\s/g, '') });
+      // challengeAndVerify: رحلة واحدة — أضمن طريقة عند GoTrue، وبتعمل
+      // challenge+verify بنفس الـ IP في نفس اللحظة (الـ mismatch مستحيل)
+      const { error: vErr } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, '') });
       if (vErr) throw vErr;
-      // elevate the session: refresh so the new access token carries aal2
-      await supabase.auth.refreshSession();
+      // nerfa3 el session: bn-refresh w bn-verify en el token el gedid be-wasel
+      // aal2 fe3lan — GoTrue ahyanan by-ta5ood moment y-nashr el aal, fa bn-3eed
+      // el refresh bel retry el s8eir 3ashan el gate may-t3ale2sh
+      for (let attempt = 0; attempt < 5; attempt++) {
+        await supabase.auth.refreshSession();
+        const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal?.currentLevel === 'aal2') break;
+        await new Promise((r) => setTimeout(r, 400));
+      }
       await refreshMe();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Verification failed. Check the code and try again.');
