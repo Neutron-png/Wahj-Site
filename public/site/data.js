@@ -1,28 +1,28 @@
 /* ============================================================================
    WAHJ / وهج — CONTENT LAYER
    ----------------------------------------------------------------------------
-   This file is the single source of truth for all site content.
-   It is intentionally decoupled from the UI so it can be replaced by a CMS
-   (Sanity / Contentful / Strapi / Supabase) with no changes to the views.
+   El file da howa el single source of truth lel content beta3 el site kolo.
+   Mat-fasol 3an el UI 3amd 3ashan ykoon momken yet-3awwad be CMS
+   (Sanity / Contentful / Strapi / Supabase) men gher ay taghyeer fel views.
 
    CONTENT INTEGRITY NOTE
-   Facts in COMPANY are taken from the supplied WAHJ company profile.
-   Anything not supplied is marked  placeholder: true  and must be replaced
-   before launch. Nothing here is invented and presented as real.
+   El facts elly fel COMPANY et-akhat men el WAHJ company profile elly et-waffar.
+   Ay 7aga mesh mo-waffara mat-3alma  placeholder: true  w lazm tet-3awwad
+   2abl el launch. Mafesh 7aga hena moxtara3a w met-di3 ka enaha 7a2i2iya.
    ========================================================================== */
 
 /* ---------------------------------------------------------------- COMPANY */
 const COMPANY = {
   name: 'WAHJ',
   nameAr: 'وَهْج',
-  /* "wahj" means glow / radiance. The profile deliberately uses التوهج
-     (brilliance) as a brand thread — kept in the site copy. */
+  /* "wahj" ma3naha glow / radiance. El profile by-estakhdom التوهج
+     (brilliance) 3amd ka brand thread — mat-sabha fel site copy. */
   tagline: 'We Create Visuals That Leave a Mark.',
 
   intro:
     'A creative studio specializing in video editing, motion graphics, 3D visuals, 3D modeling and event design.',
 
-  /* — from company profile, "Who we are" — rewritten for web, facts intact — */
+  /* — men el company profile, "Who we are" — et-3adet lel web, el facts salima — */
   whoWeAre: [
     'WAHJ is a creative studio and marketing agency based in Dubai, working with businesses and entrepreneurs everywhere — not limited to any one region.',
     'We build tailored, comprehensive strategies — combining creative production, effective use of social media, precise market analysis and purposeful digital advertising.',
@@ -59,13 +59,13 @@ const COMPANY = {
     ]
   },
 
-  /* NOT SUPPLIED in the company profile — replace before launch. */
+  /* MESH MO-WAFFARA fel company profile — et-3awwad 2abl el launch. */
   contact: {
     placeholder: true,
     email: '',
     phone: '',
     address: '',
-    city: 'Dubai, United Arab Emirates', /* stated by WAHJ */
+    city: 'Dubai, United Arab Emirates', /* WAHJ 2alha */
     social: [
       { label: 'Instagram', handle: '', url: '' },
       { label: 'Behance',   handle: '', url: '' },
@@ -76,8 +76,8 @@ const COMPANY = {
 };
 
 /* --------------------------------------------------------------- SERVICES */
-/* `visual` selects which cinematic composition the visual system renders.
-   `media` is empty until real WAHJ footage/stills are supplied. */
+/* `visual` by-ekhttar anh cinematic composition el visual system hay-render-aha.
+   `media` fadya le7ad lamma real WAHJ footage/stills tet-waffar. */
 const SERVICES = [
   {
     id: 'video-editing',
@@ -197,8 +197,8 @@ const SERVICES = [
   }
 ];
 
-/* Broader capabilities stated in the company profile. Listed, not linked to
-   dedicated pages, since the profile supplies description only. */
+/* Capabilities a3am mat-2alha el company profile. Mat-lista, mesh mat-raboota
+   le dedicated pages, le2an el profile by-waffar description bas. */
 const CAPABILITIES = [
   { title: 'Social Media Management', desc: 'Advanced strategies to manage and enhance your presence on major social platforms.' },
   { title: 'Content Marketing',       desc: 'Engaging, distinctive content that attracts and encourages interaction with the target audience.' },
@@ -235,10 +235,11 @@ const MEGA = [
 ];
 
 /* ---------------------------------------------------------------- CLIENTS */
-/* Confirmed by WAHJ as real clients, with supplied logo artwork.
-   `logoKey` looks up the monochrome logo in logos.js (generated from the
-   supplied files by tools/make-logos.py). A client with no logoKey falls back
-   to its name set in type, so the strip never breaks when one is missing. */
+/* Et-2okked men WAHJ enaha real clients, m3a logo artwork mo-waffar.
+   `logoKey` by-dawwar 3ala el monochrome logo fel logos.js (et-generated men
+   el files elly et-waffaret be tools/make-logos.py). El client elly ma 3andosh
+   logoKey by-raga3 lel esm beta3o mat-boos fel type, fa el strip omr ma bu-zr
+   lamma wa7da na2esa. */
 const CLIENTS = [
   { name: 'stc',                           nameAr: '',                  logoKey: 'stc' },
   { name: 'Qiddiya',                       nameAr: 'القدية',            logoKey: 'qiddiya' },
@@ -256,16 +257,16 @@ const CLIENTS = [
   { name: 'Saudi Tourism Authority',       nameAr: 'الهيئة السعودية للسياحة', logoKey: 'saudi-tourism' },
   { name: 'Stoon',                         nameAr: '',                  logoKey: 'stoon' },
   { name: 'Esports World Cup Foundation',  nameAr: '',                  logoKey: 'ewc-foundation' },
-  /* Supplied as a client earlier; no logo file provided yet — shows as type. */
+  /* Et-waffar 2abl keda ka client; mafish logo file et-wafar lesa — by-ban ka type. */
   { name: 'Dr. Sulaiman Al Habib',         nameAr: 'د. سليمان الحبيب',  logoKey: '' }
 ];
 
 /* --------------------------------------------------------------- PROJECTS */
 /* PLACEHOLDER PROJECT SET.
-   Client names are real WAHJ clients (confirmed). Titles, descriptions,
-   years and media are placeholders — every field below is designed to be
-   overwritten with the real case study. `media` empty => the cinematic
-   visual system renders a composition in its place. */
+   Esam el clients real WAHJ clients (et-2okked). El titles, el descriptions,
+   el senin w el media placeholders — kol field taht mat-samam 3ashan
+   tet-3awwad bel real case study. `media` fadya => el cinematic
+   visual system by-render composition mahalaha. */
 const PROJECTS = [
   {
     id: 'project-001',
@@ -366,14 +367,14 @@ const PROJECTS = [
     id: 'project-006',
     slug: 'exhibition-booth-concept',
     title: 'Exhibition Booth',
-    client: '',                     /* placeholder — client not supplied */
+    client: '',                     /* placeholder — el client mesh mo-waffar */
     category: 'Booths',
     service: 'booths',
     year: '',
     featured: false,
     span: 'md',
     ratio: '4/3',
-    layout: 'compare',              /* concept → reality comparison */
+    layout: 'compare',              /* moqarana concept → reality */
     visual: 'booth',
     description: 'PLACEHOLDER — booth concept visualized in 3D, then produced and installed. Replace with the real project write-up.',
     services: ['Booth Design', '3D Visualization', 'Production'],
@@ -440,14 +441,14 @@ const PROCESS = [
 ];
 
 /* ------------------------------------------------------------------- TEAM */
-/* NOT SUPPLIED. No names, roles or photos were provided in the company
-   materials — nothing invented here. Replace with real team members. */
+/* MESH MO-WAFFARA. Mafesh esam, waza2ef wala sowar et-waffaret fel materials
+   beta3et el shereka — mafesh 7aga moxtara3a hena. Et-3awwad be real team members. */
 const TEAM = { placeholder: true, members: [] };
 
 /* ----------------------------------------------------------- TESTIMONIALS */
-/* NOT SUPPLIED. Placeholders only — deliberately NOT attributed to stc,
-   SAUDIA, Qiddiya, AlUla or Dr. Sulaiman Al Habib. Never present an
-   invented quote as a real client's words. */
+/* MESH MO-WAFFARA. Placeholders bas — 3amd MESH mat-nisba le stc,
+   SAUDIA, Qiddiya, AlUla wala Dr. Sulaiman Al Habib. Omr ma te-di3 quote
+   moxtara3 ka kalam real client. */
 const TESTIMONIALS = { placeholder: true, items: [] };
 
 if (typeof window !== 'undefined') {

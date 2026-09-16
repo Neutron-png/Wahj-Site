@@ -1,18 +1,18 @@
 /* ============================================================================
    WAHJ — CINEMATIC VISUAL SYSTEM
    ----------------------------------------------------------------------------
-   Brief §06. No generic 3D. No spheres, blobs, toruses or default primitives.
+   Brief §06. Mafesh generic 3D. Mafesh spheres, blobs, toruses wala default primitives.
 
-   Every visual slot in this site is a MEDIA SLOT first. When real WAHJ footage
-   or stills are supplied in the data layer, the slot renders that media.
-   Until then it renders a composed cinematic frame: a black reflective form
-   under controlled light, built the way a product/CGI still is lit —
-   near-black field, one dominant softbox, anisotropic specular running along
-   a curved edge, controlled bloom, film grain, vignette.
+   Kol visual slot fel site da howa MEDIA SLOT 2abel kol 7aga. Lamma real WAHJ footage
+   wala stills tet-waffaret fel data layer, el slot by-render el media di.
+   Le7ad 2abel by-render cinematic frame mat-3awna: form aswad 3aksemi
+   ta7et noor mat-kontroled, mat-benya be tari2a elly product/CGI still by-tekod el noor 3aleh —
+   felr gamed el aswad, softbox dominant wa7da, anisotropic specular gayr 3ala el geha
+   el men7aniya, controlled bloom, film grain, vignette.
 
-   The specular is not decoration: highlight intensity along the edge is
-   computed from the angle between the surface normal and the light, so the
-   light behaves like light on a curved surface rather than a painted streak.
+   El specular mosh decoration: shadeet el highlight 3ala el geha el 7asaiba men el zawiya
+   ben el surface normal w el noor, fa el noor by-tasraf ka noor 3ala geha men7aniya
+   mosh khat mat-rassem.
    ========================================================================== */
 
 (function () {
@@ -34,33 +34,33 @@
   const lerp = (a, b, t) => a + (b - a) * t;
 
   /* -------------------------------------------------------------- presets */
-  /* Each preset is an art-direction recipe, not a random shape.
+  /* Kol preset howa art-direction recipe, mosh shakl random.
      p0..p3  centerline control points (normalized 0..1 of the frame)
-     w0,w1   form thickness at start / end (normalized to height)
+     w0,w1   form thickness fel bedaya / fel nehaya (normalized to height)
      light   softbox position + falloff
      tint    specular colour, warm/cool per service
-     forms   how many stacked sheets — layering is what sells depth */
+     forms   kam sheffa mat-3akoma — el layering howa elly by-bi3 el depth */
   const PRESETS = {
-    /* THE BRAND KEY VISUAL — from the WAHJ brand book.
-       A single luminous arc sweeping the frame over a deep electric-blue
-       field. This is the one place saturated colour is allowed: everything
-       else in the system stays near-monochrome so this reads as the brand
-       signature rather than as decoration.
+    /* THE BRAND KEY VISUAL — men el WAHJ brand book.
+       Arc monira wa7da by-etsara7 3abir el frame fo2 felr azra2 electric 3ame2.
+       Di el mahal el wa7ida elly el rangoon el mutla2 3andoh izn hena: kol 7aga
+       tania fel system by-fdal near-monochrome 3ashan di by-ban ka el brand
+       signature bedal ma tkoon decoration.
 
-       The arc is stroked in passes — wide+dim through narrow+hot — because a
-       real bloom is the sum of scattering at several radii, not one blurred
-       line. The blue behind it is two radials (a broad atmospheric wash and a
-       tighter core near the arc's brightest point) so the field has depth
-       instead of reading as a flat gradient. */
+       El arc by-etresem be passes — men wide+dim le narrow+hot — le2an el
+       bloom el 7a2i2i howa gam3 el scattering 3ala ba3d radii, mosh khat
+       wa7da mat-cha3er. El azra2 elly warah howa radial etnein (wash gawey
+       2ahwi w core ya2as 2orayeb men nokta el a2wa fel arc) 3ashan el felr
+       ya7od depth bedal ma by-ban ka gradient monasira. */
     signature: {
       arcOnly: true,
       arc: { p: [[-0.08, 0.40], [0.30, 0.49], [0.63, 0.70], [1.08, 1.14]] },
-      /* where the field is hottest — sits just under the arc's bright span */
+      /* mahal el noor el a2wa — bet-la2i ta7et span el mutla2 beta3 el arc shwaya */
       core: { x: 0.42, y: 0.70 },
       glow: [
-        /* [x, y, radius(of max dim), r,g,b, alpha] — back to front.
-           Kept tight on purpose: the brand frame is mostly black with the
-           colour pooled under the arc, so the corners have to fall away. */
+        /* [x, y, radius(of max dim), r,g,b, alpha] — men el wara lel 2odam.
+           Mat-habasa 3al madan (tight) 3amd: el brand frame aghlaboh aswad
+           bel rangoon maghmo3 ta7et el arc, fa el corners lazm yrawa7. */
         [0.46, 0.84, 0.82, 10, 62, 142, 0.55],
         [0.40, 0.72, 0.46, 22, 118, 212, 0.46],
         [0.36, 0.64, 0.24, 74, 184, 246, 0.32]
@@ -68,8 +68,8 @@
       tint: [150, 214, 255],
       bloom: 0.9, vignette: 0.62
     },
-    /* homepage hero — the signature form. A broad black sheet turning through
-       the frame, softbox reflected across its face, hot specular on the turn. */
+    /* homepage hero — el signature form. Sheffa 3ared aswad by-2alab fel frame,
+       el softbox mot-3akis 3ala wehaha, specular hot 3ala el antha. */
     brand: {
       forms: [
         { p: [[-0.12, 1.14], [0.30, 0.48], [0.52, -0.16], [1.04, 0.20]], w0: 0.08, w1: 0.70, spin: 1, sheen: 0.95 },
@@ -79,7 +79,7 @@
       tint: [214, 238, 255], warm: [255, 224, 186],
       bloom: 0.55, streak: 0.9
     },
-    /* video editing — anamorphic. A wide flat plane, light raked across it. */
+    /* video editing — anamorphic. Satha 3areda masatora, el noor mot-sarab 3aleha. */
     film: {
       forms: [
         { p: [[-0.10, 0.74], [0.26, 0.44], [0.74, 0.40], [1.10, 0.62]], w0: 0.34, w1: 0.34, spin: 1, sheen: 0.85 }
@@ -88,7 +88,7 @@
       tint: [206, 232, 255], warm: [255, 210, 166],
       bloom: 0.5, streak: 1.15, bars: true
     },
-    /* motion graphics — a broad sheet cut into offset slices mid-sweep. */
+    /* motion graphics — sheffa 3areda mat-2asama le slices matsfelon wost el sweep. */
     motion: {
       forms: [
         { p: [[0.00, 0.92], [0.26, 0.24], [0.78, 0.26], [1.08, 0.76]], w0: 0.14, w1: 0.44, spin: 1, sheen: 0.9 }
@@ -97,7 +97,7 @@
       tint: [196, 228, 255], warm: [255, 230, 196],
       bloom: 0.5, streak: 0.75, slices: true
     },
-    /* 3D visuals — two broad sheets crossing. Deepest, most reflective. */
+    /* 3D visuals — sheftin 3aredin by-tetsalabo. El a3maq, el a3mel 3aksemi. */
     cgi: {
       forms: [
         { p: [[-0.06, 0.86], [0.28, 0.06], [0.80, 0.22], [1.12, 0.74]], w0: 0.12, w1: 0.56, spin: 1, sheen: 1.0 },
@@ -107,7 +107,7 @@
       tint: [228, 244, 255], warm: [255, 218, 172],
       bloom: 0.62, streak: 1.05
     },
-    /* 3D modeling — the same broad form, described by isolines. */
+    /* 3D modeling — nafs el sheffa el 3areda, mat-wasfa be isolines. */
     model: {
       forms: [
         { p: [[0.02, 0.94], [0.28, 0.18], [0.80, 0.20], [1.08, 0.72]], w0: 0.12, w1: 0.50, spin: 1, sheen: 0.7 }
@@ -116,7 +116,7 @@
       tint: [200, 234, 255], warm: [255, 222, 182],
       bloom: 0.45, streak: 0.6, contour: true
     },
-    /* events — wide, low, warm. A lit stage volume, beams from the rig. */
+    /* events — 3ared, waten, dafi. Volume stage monir, beams men el rig. */
     stage: {
       forms: [
         { p: [[-0.12, 1.02], [0.28, 0.68], [0.76, 0.70], [1.12, 1.00]], w0: 0.26, w1: 0.26, spin: 1, sheen: 0.8 }
@@ -125,7 +125,7 @@
       tint: [255, 208, 160], warm: [255, 176, 108],
       bloom: 0.8, streak: 0.85, beams: true
     },
-    /* booths — an architectural threshold: mass, opening, lit interior. */
+    /* booths — madkhol 3amari: kitla, fata7a, jawwa monir. */
     booth: {
       forms: [
         { p: [[-0.06, 1.00], [0.22, 0.70], [0.78, 0.70], [1.06, 1.00]], w0: 0.22, w1: 0.22, spin: 1, sheen: 0.6 }
@@ -134,7 +134,7 @@
       tint: [224, 240, 255], warm: [255, 228, 198],
       bloom: 0.42, streak: 0.5, portal: true
     },
-    /* real estate — mass, horizon and a long low sun. */
+    /* real estate — kitla, horizon w shams watena tawila. */
     architecture: {
       forms: [
         { p: [[-0.10, 1.04], [0.30, 0.94], [0.72, 0.94], [1.10, 1.04]], w0: 0.16, w1: 0.16, spin: 1, sheen: 0.5 }
@@ -165,8 +165,8 @@
   }
 
   /* ------------------------------------------------------------- painting */
-  /* grain + vignette. What makes a composed frame read as a photographed one
-     rather than as a gradient. Shared by every preset. */
+  /* grain + vignette. Elly by-khali el frame el mat-3awna by-ban ka frame mtsawar
+      bedal ma by-ban ka gradient. Mat-3aden be kol preset. */
   function finish(ctx, W, H, vigStrength) {
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
@@ -188,30 +188,30 @@
   /* ------------------------------------------------- the brand key visual */
   function paintSignature(ctx, W, H, P, time, seed) {
     const M = Math.max(W, H);
-    /* the whole field breathes very slowly — the arc never travels, it only
-       brightens and eases, so the composition stays exactly as art-directed */
+    /* el felr kolo by-etnafas bashwa — el arc omr ma by-etsafar, howa bas
+       by-zafar w by-tanfam, fa el composition by-fdal zay mat-2adet art-directed */
     const pulse = 0.5 + 0.5 * Math.sin(time * 0.24 + seed);
     const sway = Math.sin(time * 0.13 + seed) * 0.006;
 
-    /* The composition is authored against the wide brand frame (~1.7:1).
-       Dropped into a narrow slot unchanged, the same normalised curve spans
-       far more height than width and the serene sweep turns into a steep
-       slash — so vertical spread is compressed back toward the arc's midline
-       in proportion to how narrow the frame is. That holds the brand's
-       shallow angle everywhere it appears, and the blue pools ride with it. */
+    /* El composition mat-melna 3ala el wide brand frame (~1.7:1).
+       Lamma by-nazil fel slot day2a men gher taghyeer, nafs el curve normalized
+       by-antasher 3ala tol a7san men 3ord be keteer w el sweep el hadi3 by-t7awel
+       fash 7ad — fa el intishar el ra2asi by-et3asar la7ta el midline beta3 el arc
+       bel nisba lel 3ord beta3 el frame. Di by-7afaz el angle el da2e2 beta3 el brand
+       mahal ma ban feeh, w el azra2 el maghmo3 by-tan2asal m3ah. */
     const AR_REF = 1.7, MID = 0.62;
     const flat = clamp((W / H) / AR_REF, 0.42, 1);
     const yAt = (v) => MID + (v - MID) * flat;
 
     ctx.clearRect(0, 0, W, H);
 
-    /* 1 — near-black base. Everything else is additive on top. */
+    /* 1 — felr gamed el aswad. Kol 7aga tania additive fo2i. */
     ctx.fillStyle = '#04050a';
     ctx.fillRect(0, 0, W, H);
 
     ctx.globalCompositeOperation = 'lighter';
 
-    /* 2 — the blue field, back to front */
+    /* 2 — el felr el azra2, men el wara lel 2odam */
     P.glow.forEach(function (g, i) {
       const gx = g[0] * W;
       const gy = (yAt(g[1]) + sway * (i + 1)) * H;
@@ -226,8 +226,9 @@
       ctx.fillRect(0, 0, W, H);
     });
 
-    /* 3 — the arc. Stroked wide-and-dim through narrow-and-hot: a real bloom
-       is scattering at several radii, so one blurred line never sells it. */
+    /* 3 — el arc. By-etresem men wide-and-dim le narrow-and-hot: el bloom
+       el 7a2i2i howa scattering 3ala ba3d radii, fa khat wa7da mat-cha3er
+       omr ma by-bi3 7aga. */
     const [a0, b0, c0, d0] = P.arc.p;
     const ay = (v) => (yAt(v) + sway * 0.6) * H;
     const trace = function () {
@@ -236,8 +237,8 @@
       ctx.bezierCurveTo(b0[0] * W, ay(b0[1]), c0[0] * W, ay(c0[1]), d0[0] * W, ay(d0[1]));
     };
 
-    /* the arc fades in from the left edge and runs bright off the right —
-       a segment of something much larger than the frame */
+    /* el arc by-etfadah men el 7affa el shmal w by-sho3' motla2 khareg 3al yameen —
+       segment men 7aga akbar men el frame be keteer */
     const T = P.tint;
     const passes = [
       { w: 0.150, c: '38,142,232',  a: 0.16, b: 0.075 },
@@ -264,7 +265,7 @@
     });
     ctx.filter = 'none';
 
-    /* 4 — the hot spot where the eye lands: a tight bloom sitting on the arc */
+    /* 4 — el hot spot mahal el ain bet-la2i: bloom ya2as mat-3ala el arc */
     const hx = P.core.x * W, hy = ay(P.core.y);
     const hot = ctx.createRadialGradient(hx, hy, 0, hx, hy, M * 0.30);
     hot.addColorStop(0.00, 'rgba(190,232,255,' + (0.20 * (0.85 + pulse * 0.3)) + ')');
@@ -286,15 +287,15 @@
     }
 
     const L = P.light;
-    /* light drifts slowly along a small arc — the frame breathes, the
-       composition does not move. */
+    /* el noor by-etsara7 bashwa 3ala arc s3'era — el frame by-etnafas, el
+       composition ma by-etsamresh. */
     const drift = Math.sin(time * 0.16 + seed) * 0.5 + 0.5;
     const lx = (L.x + Math.sin(time * 0.11 + seed) * 0.035) * W;
     const ly = (L.y + Math.cos(time * 0.09 + seed) * 0.022) * H;
 
     ctx.clearRect(0, 0, W, H);
 
-    /* 1 — field. Not flat black: a graded volume so the frame has air. */
+    /* 1 — el felr. Mesh aswad monasira: volume mot-garad 3ashan el frame ya7od hawa. */
     const field = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.max(W, H) * 1.05);
     field.addColorStop(0, 'rgba(26,30,38,1)');
     field.addColorStop(0.32, 'rgba(15,17,22,1)');
@@ -304,7 +305,7 @@
 
     ctx.globalCompositeOperation = 'lighter';
 
-    /* 2 — softbox bloom. The key light itself, well outside the form. */
+    /* 2 — softbox bloom. El key light nafso, barra el form be keteer. */
     const br = Math.max(W, H) * L.r;
     const bloom = ctx.createRadialGradient(lx, ly, 0, lx, ly, br);
     const t0 = P.tint;
@@ -323,13 +324,13 @@
 
     ctx.globalCompositeOperation = 'source-over';
 
-    /* 3 — the forms. Drawn back to front. */
+    /* 3 — el forms. Mat-resemten men el wara lel 2odam. */
     P.forms.forEach((form, fi) => {
       drawForm(ctx, W, H, form, P, lx, ly, time, fi, seed);
     });
 
-    /* 4 — specular streak across the whole frame: the reflection of the
-       softbox in the surface, not a glow. Long, thin, anisotropic. */
+    /* 4 — specular streak 3ala el frame kolo: el 3iksa beta3et el softbox
+       fel geha, mosh glow. Tawil, ra2e3, anisotropic. */
     if (P.streak > 0) {
       ctx.globalCompositeOperation = 'lighter';
       ctx.save();
@@ -351,7 +352,7 @@
       ctx.globalCompositeOperation = 'source-over';
     }
 
-    /* 5 — grain + vignette. What makes it read as a photographed frame. */
+    /* 5 — grain + vignette. Elly by-khalih by-ban ka frame mtsawar. */
     finish(ctx, W, H, P.vignette);
   }
 
@@ -370,24 +371,24 @@
       let dy = cubicD(a[1], b[1], c[1], d[1], t) * H;
       const len = Math.hypot(dx, dy) || 1;
       dx /= len; dy /= len;
-      /* normal, flipped per sheet so stacked sheets face apart */
+      /* normal, mat-lafefa per sheet 3ashan el sheff el mat-3akoma weghom barah 3an ba3d */
       const nx = -dy * form.spin, ny = dx * form.spin;
-      /* thickness eases along the sweep — a ribbon turning in space */
+      /* el thickness by-tanfam 3ala el sweep — rebon by-2alab fel makaan */
       const w = lerp(form.w0, form.w1, t * t * (3 - 2 * t)) * H;
       top.push([x + nx * w * 0.5, y + ny * w * 0.5]);
       bot.push([x - nx * w * 0.5, y - ny * w * 0.5]);
       norm.push([nx, ny, x, y]);
     }
 
-    /* --- the surface -------------------------------------------------- */
+    /* --- el geha -------------------------------------------------- */
     ctx.beginPath();
     ctx.moveTo(top[0][0], top[0][1]);
     for (let i = 1; i <= N; i++) ctx.lineTo(top[i][0], top[i][1]);
     for (let i = N; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);
     ctx.closePath();
 
-    /* base material: polished near-black, slightly lifted at the top so the
-       sheet separates from the field instead of dissolving into it */
+    /* base material: polished near-black, mat-refa3a fo2i shwaya 3ashan el
+       sheffa tefsel 3an el felr bedal ma t-dawab feeh */
     const bodyG = ctx.createLinearGradient(0, 0, 0, H);
     bodyG.addColorStop(0, 'rgba(26,29,35,1)');
     bodyG.addColorStop(0.5, 'rgba(13,14,18,1)');
@@ -395,9 +396,9 @@
     ctx.fillStyle = bodyG;
     ctx.fill();
 
-    /* the reflection. Clip to the surface, then paint the softbox INTO the
-       material: a broad diffuse sheen plus a tighter reflected core. This is
-       what makes it read as a wide glossy face rather than an outlined wire. */
+    /* el 3iksa. Clip lel geha, ba3dein rassem el softbox GAWWA el
+       material: sheen diffuse 3ared + core mat-3akis ya2as. Di elly by-khali
+       by-ban ka weh glossy 3areda mosh khat mat-katot. */
     const sheen = form.sheen == null ? 0.8 : form.sheen;
     if (sheen > 0) {
       ctx.save();
@@ -405,7 +406,7 @@
       ctx.globalCompositeOperation = 'lighter';
       const cool = P.tint, warm = P.warm;
 
-      /* broad sheen — the whole surface tilts toward the light */
+      /* sheen 3ared — el geha kolo by-mayel lel noor */
       const R1 = Math.max(W, H) * 0.95;
       const g1 = ctx.createRadialGradient(lx, ly + H * 0.10, 0, lx, ly + H * 0.10, R1);
       g1.addColorStop(0.00, `rgba(${cool[0]},${cool[1]},${cool[2]},${0.20 * sheen})`);
@@ -415,7 +416,7 @@
       ctx.fillStyle = g1;
       ctx.fillRect(0, 0, W, H);
 
-      /* reflected core of the softbox — tight, bright, offset from the key */
+      /* reflected core beta3 el softbox — ya2as, motla2, matsfela 3an el key */
       const R2 = Math.max(W, H) * 0.30;
       const rx = lx + W * 0.04, ry = ly + H * 0.20;
       const g2 = ctx.createRadialGradient(rx, ry, 0, rx, ry, R2);
@@ -425,7 +426,7 @@
       ctx.fillStyle = g2;
       ctx.fillRect(0, 0, W, H);
 
-      /* grazing falloff at the far edge — keeps the surface from going flat */
+      /* grazing falloff fel 7affa el ba3ida — by-mana3 el geha tban monasira */
       const g3 = ctx.createLinearGradient(0, H * 0.2, 0, H);
       g3.addColorStop(0, 'rgba(0,0,0,0)');
       g3.addColorStop(1, `rgba(${warm[0]},${warm[1]},${warm[2]},${0.030 * sheen})`);
@@ -434,8 +435,8 @@
       ctx.restore();
     }
 
-    /* contour read for the 3D-modeling preset: the surface described by
-       isolines instead of a solid — a modeller's view of the same form. */
+    /* contour read lel 3D-modeling preset: el geha mat-wasfa be
+       isolines bedal ma tkoon solid — el view beta3et el modeller lel nafs el form. */
     if (P.contour) {
       ctx.save();
       ctx.beginPath();
@@ -464,12 +465,12 @@
       ctx.restore();
     }
 
-    /* slice break for motion graphics: the sheet offsets mid-sweep, the way
-       a motion system cuts and recombines. */
+    /* slice break lel motion graphics: el sheffa by-et-tasaf mid-sweep, zay
+       el motion system by-2asem w by-recombine. */
     if (P.slices) {
-      /* Motion graphics reads as motion trails, not as a broken form: the
-         lit edge leaves echoes behind it, each further back and fainter —
-         the shutter trail of a fast move. */
+      /* El motion graphics by-ban ka motion trails, mosh form mat-kasara: el
+         7affa el monira by-sab echoes waraha, kol wahda 2ab3ad w a3tam —
+         el shutter trail beta3et haraka sarie3a. */
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const t = P.tint;
@@ -493,10 +494,10 @@
       ctx.restore();
     }
 
-    /* SPECULAR — the part that matters.
-       Highlight intensity per segment = (n · l)^power. The edge lights only
-       where it actually faces the softbox, so the form reads as curved and
-       reflective instead of outlined. */
+    /* SPECULAR — el g2za elly by-hem.
+       Shadeet el highlight lel segment = (n · l)^power. El 7affa by-dawwar noor
+       bas mahal el mat-waggaha 3al 7a2i2a lel softbox, fa el form by-ban
+       men7ani w 3aksemi bedal ma by-ban mat-katot. */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const power = P.light.power;
@@ -523,10 +524,10 @@
       }
       if (peak < 0.004) continue;
 
-      /* Continuous tapered ribbon rather than per-segment strokes — stroking
-         each segment with round caps beads the highlight where the caps
-         overlap in additive mode. A single filled polygon whose half-width
-         follows the light response stays smooth. */
+      /* rebon mshtamal mot-tarad bedal ma tkoon strokes per-segment — el stroking
+         beta3 kol segment bel round caps by-khali el highlight m7abbeb mahal el caps
+         by-etakhto fel additive mode. Polygon wa7da mat-malya nisf-3ord beta3o
+         by-ytba3 el light response by-fdal nase3. */
       const ribbon = (amp, widthPx, style, blurPx) => {
         ctx.beginPath();
         for (let i = 0; i <= N; i++) {
@@ -547,14 +548,14 @@
         if (blurPx) ctx.filter = 'none';
       };
 
-      /* soft shoulder — the surface turning away from the key */
+      /* soft shoulder — el geha by-2alab barah 3an el key */
       const px = edge[peakI][0], py = edge[peakI][1];
       const sg = ctx.createRadialGradient(px, py, 0, px, py, Math.max(W, H) * 0.55);
       sg.addColorStop(0, `rgba(${cool[0]},${cool[1]},${cool[2]},0.20)`);
       sg.addColorStop(1, `rgba(${warm[0]},${warm[1]},${warm[2]},0.02)`);
       ribbon(wide, H * 0.020, sg, H * 0.010);
 
-      /* specular core — hot white at the peak, tinted through the falloff */
+      /* specular core — abyad hot fel nokta el a3la, mot-lonon bel falloff */
       const cg = ctx.createRadialGradient(px, py, 0, px, py, Math.max(W, H) * 0.34);
       cg.addColorStop(0.00, 'rgba(255,255,255,0.95)');
       cg.addColorStop(0.30, `rgba(${cool[0]},${cool[1]},${cool[2]},0.55)`);
@@ -566,7 +567,7 @@
 
   /* ------------------------------------------------------ atmosphere bits */
   function paintBeams(ctx, W, H, lx, ly, P, time) {
-    /* event lighting: soft volumetric beams from above the stage */
+    /* event lighting: soft volumetric beams men fokh el stage */
     ctx.save();
     for (let i = 0; i < 5; i++) {
       const a = -Math.PI / 2 + (i - 2) * 0.30 + Math.sin(time * 0.14 + i) * 0.035;
@@ -591,26 +592,26 @@
   }
 
   function paintSkyline(ctx, W, H, P, time) {
-    /* real estate: a development read as massing against a low sun.
-       Few, well-proportioned masses — a masterplan silhouette, not a
-       cartoon city. Depth comes from two receding planes. */
+    /* real estate: el development by-ban ka massing 2odam shams watena.
+       Kitlat 2alela mat-naseb — silhouette masterplan, mosh madina cartoon.
+       El depth gaya men sata7en etnein mat-traj3a. */
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';
     const base = H * 0.94;
-    /* atmospheric haze sitting on the horizon — reads as distance */
+    /* el daba2 el 2ahwi mat-3ala el horizon — by-ban ka bo3d */
     const haze = ctx.createLinearGradient(0, base - H * 0.44, 0, base);
     haze.addColorStop(0, 'rgba(0,0,0,0)');
     haze.addColorStop(1, `rgba(${P.warm[0]},${P.warm[1]},${P.warm[2]},0.075)`);
     ctx.fillStyle = haze;
     ctx.fillRect(0, base - H * 0.44, W, H * 0.44);
 
-    /* One development, read as massing: a tight cluster with real proportion
-       and a clear tallest element, rather than an even row of boxes. */
-    /* Drawn far → near, deliberately overlapping, with widely varied
-       proportion and a single dominant tower — a development seen from
-       across the site, not a row of equal bars. */
+    /* Development wa7da, by-ban ka massing: koom ya2as be proportion 7a2i2i
+       w element el a3la wade7, bedal ma tkoon saf sando2 mtsawye. */
+    /* Mat-resem men el bo3d → lel 2orayeb, mot-tarakom 3amd, be proportion
+       mot-tanawo3 be keteer w tower wa7da el mot-galaba — development mat-shofo
+       men 3abir el site, mosh saf barat mtsawya. */
     const masses = [
-      /* x,     height, width, depth(0 far → 1 near), sun face */
+      /* x,     tol, 3ord, depth(0 ba3d → 1 2orayeb), wegh el shams */
       [0.010, 0.26, 0.150, 0.06, false],
       [0.120, 0.40, 0.105, 0.14, false],
       [0.255, 0.31, 0.185, 0.10, false],
@@ -622,7 +623,7 @@
       [0.300, 0.72, 0.078, 0.55, true],
       [0.520, 0.61, 0.104, 0.50, true],
       [0.735, 0.83, 0.070, 0.60, true],
-      /* foreground — the tallest element sits off-centre */
+      /* foreground — el element el a3la 3amel offset 3an el markaz */
       [0.155, 0.96, 0.086, 0.92, true],
       [0.395, 1.18, 0.096, 1.00, true],
       [0.640, 0.78, 0.128, 0.88, true],
@@ -636,7 +637,7 @@
       ctx.fillRect(bx, ty, bw, bh + H * 0.12);
 
       if (sun) {
-        /* the sun is off right: only right-hand faces take it */
+        /* el shams matsfela 3al yameen: bas el faces el yameen by-akod nooraha */
         const g = ctx.createLinearGradient(bx + bw, 0, bx + bw - bw * 0.42, 0);
         g.addColorStop(0, `rgba(${P.warm[0]},${P.warm[1]},${P.warm[2]},${(0.06 + depth * 0.20).toFixed(3)})`);
         g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -644,7 +645,7 @@
         ctx.fillRect(bx + bw - bw * 0.42, ty, bw * 0.42, bh);
         ctx.fillStyle = `rgba(${P.warm[0]},${P.warm[1]},${P.warm[2]},${(0.10 + depth * 0.22).toFixed(3)})`;
         ctx.fillRect(bx, ty, bw, Math.max(1, H * 0.0018));
-        /* floor striations on the nearest masses give the massing scale */
+        /* floor striations 3ala el kitlat el 2orayeb by-todi scale lel massing */
         if (depth > 0.7) {
           ctx.fillStyle = `rgba(${P.warm[0]},${P.warm[1]},${P.warm[2]},0.045)`;
           const rows = Math.round(bh / (H * 0.028));
@@ -655,7 +656,7 @@
       }
     });
 
-    /* ground plane catching the sun — a wet-tarmac reflection band */
+    /* ground plane by-akod el shams — 7ita 3iksa wet-tarmac */
     const gl = ctx.createLinearGradient(0, base, 0, H);
     gl.addColorStop(0, `rgba(${P.warm[0]},${P.warm[1]},${P.warm[2]},0.10)`);
     gl.addColorStop(1, 'rgba(0,0,0,0)');
@@ -665,7 +666,7 @@
   }
 
   function paintBars(ctx, W, H, P, drift) {
-    /* video: light through a shutter — editorial, rhythmic */
+    /* video: noor 3abir shutter — editorial, ritmi */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 7; i++) {
@@ -681,12 +682,12 @@
   }
 
   function paintPortal(ctx, W, H, P, drift) {
-    /* booths: a threshold you walk into — two flanking masses, a lit
-       opening between them, light spilling onto the floor. */
+    /* booths: madkhol te-dukhlo feeh — kitlatin 3al gain, fata7a monira
+       benhom, noor by-etsab 3ala el arda. */
     const t = P.tint, floor = H * 0.90;
     const openL = W * 0.40, openR = W * 0.60, openTop = H * 0.24;
 
-    /* light inside the opening */
+    /* el noor gowa el fata7a */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const inner = ctx.createLinearGradient(0, openTop, 0, floor);
@@ -696,7 +697,7 @@
     ctx.fillStyle = inner;
     ctx.fillRect(openL, openTop, openR - openL, floor - openTop);
 
-    /* spill on the floor, widening as it comes forward */
+    /* el nass 3ala el arda, by-it-e3rid w howa gaya 2odam */
     ctx.beginPath();
     ctx.moveTo(openL, floor);
     ctx.lineTo(openR, floor);
@@ -710,12 +711,12 @@
     ctx.fill();
     ctx.restore();
 
-    /* flanking masses, in front of the light */
+    /* kitlat el gain, 2odam el noor */
     ctx.save();
     ctx.fillStyle = 'rgba(7,7,9,0.99)';
     ctx.fillRect(W * 0.14, H * 0.16, openL - W * 0.14, floor - H * 0.16);
     ctx.fillRect(openR, H * 0.16, W * 0.86 - openR, floor - H * 0.16);
-    /* lit inner reveals — the edges facing the opening */
+    /* lit inner reveals — el edges el mat-waggaha lel fata7a */
     [[openL, -1], [openR, 1]].forEach(([x, dir]) => {
       const g = ctx.createLinearGradient(x, 0, x + dir * W * 0.02, 0);
       g.addColorStop(0, `rgba(${t[0]},${t[1]},${t[2]},0.30)`);
@@ -723,7 +724,7 @@
       ctx.fillStyle = g;
       ctx.fillRect(Math.min(x, x + dir * W * 0.02), H * 0.16, W * 0.02, floor - H * 0.16);
     });
-    /* header beam over the opening */
+    /* header beam fo2 el fata7a */
     ctx.fillStyle = 'rgba(7,7,9,0.99)';
     ctx.fillRect(openL, H * 0.16, openR - openL, openTop - H * 0.16);
     ctx.fillStyle = `rgba(${t[0]},${t[1]},${t[2]},0.22)`;
@@ -820,9 +821,9 @@
   }, { passive: true });
 
   /* ------------------------------------------------------------ media API */
-  /*  Every visual slot goes through here.
-      media supplied  -> real image / video, lazily loaded
-      media empty     -> composed cinematic frame                            */
+  /*  Kol visual slot by-marrer men hena.
+      media mo-waffara  -> image / video 7a2i2i, lazily loaded
+      media fadya       -> cinematic frame mat-3awna                            */
   function renderVisual(host, config) {
     if (!host) return null;
     const { visual = 'brand', media = {}, alt = '', poster = '', k = '' } = config || {};
