@@ -147,22 +147,22 @@ app.patch('/api/attendance/:id', requirePermission('attendance.manage'), async (
   }
   const { data: after, error } = await db.from('attendance').update(patch).eq('id', id).select().single();
   if (error) throw Errors.internal('Correction failed.');
-  // Every admin correction generates an audit log (hard requirement).
+  // Kol admin correction by-generate audit log (hard requirement).
   await audit(db, auth, 'attendance.correct', 'attendance', id, before, after);
   return success(c, after);
 });
 
 /**
- * Late calculation against company working hours.
- * The company timezone offset is fixed to the configured default (UTC+3,
- * Asia/Riyadh) which matches company_settings.timezone.
+ * El late calculation dedd sa3at el shoghl beta3et el company.
+ * El timezone offset beta3et el company m-thabet 3ala el default el m-configured
+ * (UTC+3, Asia/Riyadh) elly y-kowon matching ma3 company_settings.timezone.
  */
 function companyTzOffsetHours(): number {
   return 3;
 }
 
 function computeMinutesLate(now: Date, workStart: string, graceMinutes: number, tzOffsetHours: number): number {
-  // shift "now" into company-local wall clock, then compare with today's start time
+  // by-shift el "now" gowa el company-local wall clock, ba3dein by-qaren ma3 start time beta3 el yom
   const local = new Date(now.getTime() + tzOffsetHours * 3600_000);
   const [h, m] = workStart.split(':').map(Number);
   const startLocal = new Date(local);

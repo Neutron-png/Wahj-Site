@@ -3,12 +3,12 @@ import { base64UrlEncode, encrypt, decrypt } from '../lib/crypto';
 
 // ---------------------------------------------------------------------------
 // Real Google Calendar OAuth 2.0 integration (authorization code flow, offline
-// access). Minimum scopes: calendar read/write on a single calendar. No Gmail,
-// no Drive. Client secret lives only in Worker secrets.
+// access). Minimum scopes: calendar read/write 3ala calendar wa7ed. Ma feesh
+// Gmail, ma feesh Drive. El client secret 3ayesh bas fel Worker secrets.
 // Scopes:
-//   https://www.googleapis.com/auth/calendar.events  - CRUD on events
-//   https://www.googleapis.com/auth/calendar.readonly - list calendars
-//   https://www.googleapis.com/auth/userinfo.email    - identify the account
+//   https://www.googleapis.com/auth/calendar.events  - CRUD 3ala el events
+//   https://www.googleapis.com/auth/calendar.readonly - list el calendars
+//   https://www.googleapis.com/auth/userinfo.email    - y-mayyez el account
 // ---------------------------------------------------------------------------
 
 export const GOOGLE_SCOPES = [
@@ -176,7 +176,7 @@ export async function loadAccessToken(
   return { token: fresh.access_token, refreshed: stored };
 }
 
-/** PKCE pair for the authorize request; verifier rides inside the signed state. */
+/** PKCE pair lel authorize request; el verifier by-ride gowa el signed state. */
 export async function makePkce(): Promise<{ verifier: string; challenge: string }> {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const verifier = base64UrlEncode(bytes);

@@ -1,13 +1,13 @@
 import type { Env } from '../env';
 
 // ---------------------------------------------------------------------------
-// Email provider abstraction. Transactional email provider is configurable:
+// Email provider abstraction. El transactional email provider by-koon configurable:
 //  - RESEND_API_KEY set  -> Resend HTTP API
-//  - otherwise           -> console transport (dev / self-hosted SMTP via
-//                           edge proxy can be added by implementing Provider)
-// The application never becomes the company's mailbox provider; this is only
-// for transactional notifications. Supabase Auth handles verification/reset
-// emails through its own SMTP configuration.
+//  - 8er keda            -> console transport (dev / self-hosted SMTP via
+//                           edge proxy momken yet-added be implement Provider)
+// El application 3atan ma tel-tee 3ala mailbox provider beta3et el company; da bas
+// lel transactional notifications. Supabase Auth by-handly el verification/reset
+// emails 3an tareek el SMTP configuration beta3to.
 // ---------------------------------------------------------------------------
 
 export type EmailMessage = {

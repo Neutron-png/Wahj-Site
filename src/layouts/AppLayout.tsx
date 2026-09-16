@@ -82,7 +82,7 @@ function UnreadBadge() {
       try {
         const d = await get<{ count: number }>('/api/notifications/unread-count');
         if (active) setCount(d.count);
-      } catch { /* ignore */ }
+      } catch { /* 3ade, me4 mohem */ }
     };
     void tick();
     const interval = setInterval(tick, 30_000);
@@ -129,7 +129,7 @@ export default function AppLayout() {
   }
   if (!session) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
 
-  // Disabled accounts get full lockout - server enforces this too.
+  // el accounts el mo3tala bet-2afal 5olos - el server by-enforce el 7aga dee kaman.
   if (me && !me.profile.is_active) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">

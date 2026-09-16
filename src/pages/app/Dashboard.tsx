@@ -62,7 +62,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* sheet header */}
+      {/* header el sheet */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mono-label">Sheet 01 — Studio Status</p>
@@ -81,7 +81,7 @@ export default function Dashboard() {
       </div>
       <div className="rule" />
 
-      {/* stat strip */}
+      {/* el stat strip */}
       <div className="grid grid-cols-2 border-b border-[var(--line)] lg:grid-cols-4">
         {strip.map((st, i) => (
           <div key={st.l} className={`py-5 ${i > 0 ? 'border-l border-[var(--line)] pl-6' : ''}`}>
@@ -96,7 +96,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        {/* left column */}
+        {/* el column el shemal */}
         <div className="space-y-5">
           {hasPermission('projects.view') && (
             <Card>
@@ -173,7 +173,7 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* right column */}
+        {/* el column el yameen */}
         <div className="space-y-5">
           <Card>
             <CardHeader className="border-b border-[var(--line-2)]">
@@ -258,7 +258,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* activity ledger */}
+      {/* el activity ledger */}
       <Card>
         <CardHeader className="border-b border-[var(--line-2)]">
           <CardTitle className="flex items-center justify-between">

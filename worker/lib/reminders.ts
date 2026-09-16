@@ -4,17 +4,17 @@ import { notify } from './audit';
 import { sendEmail } from '../integrations/email';
 
 /**
- * Meeting reminder scheduler (invoked by the Cloudflare Cron Trigger every 5
- * minutes). For every attendee whose reminder window (default 60 min) has been
- * reached and who has not been reminded yet:
- *   - creates an in-app notification
- *   - sends an email (if an email provider is configured)
- *   - marks the reminder as sent
+ * Meeting reminder scheduler (by-est3mel-o el Cloudflare Cron Trigger kol 5
+ * minutes). Lel kol attendee elly el reminder window beta3to (default 60 min)
+ * et-waslet w ma-tfa66er-sh reminder till now:
+ *   - by-create in-app notification
+ *   - by-ba3t email (law el email provider m-configured)
+ *   - by-mark el reminder en it-ba3t
  */
 export async function runMeetingReminders(env: Env): Promise<{ sent: number }> {
   const db = serviceClient(env);
   const now = new Date();
-  const horizon = new Date(now.getTime() + 10080 * 60_000).toISOString(); // max reminder window: 7 days
+  const horizon = new Date(now.getTime() + 10080 * 60_000).toISOString(); // max reminder window: 7 ayam
 
   const { data: due, error } = await db
     .from('calendar_event_attendees')

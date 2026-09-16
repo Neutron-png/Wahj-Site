@@ -124,7 +124,7 @@ app.post('/api/integrations/google/disconnect', authMiddleware, async (c) => {
       console.error('[google:revoke-failed]', err);
     }
   }
-  // remove connection + google-sourced events
+  // remove el connection + el google-sourced events
   await db.from('google_calendar_connections').delete().eq('user_id', auth.userId);
   await db.from('calendar_events').delete().eq('source', 'google').eq('owner_id', auth.userId);
   await audit(db, auth, 'google_calendar.disconnect', 'google_calendar_connection', auth.userId, null, null);
@@ -163,13 +163,13 @@ app.post('/api/integrations/google/select-calendar', authMiddleware, async (c) =
 });
 
 // ----------------------------------------------------------- POST /events ---
-// Create an internal event in the user's connected Google calendar.
+// Create el internal event fel Google calendar el connected beta3et el user.
 app.post('/api/integrations/google/events', authMiddleware, async (c) => {
   const auth = c.get('auth');
   const body = await parseBody(
     c,
     z.object({
-      calendarEventId: uuidSchema, // our internal event to mirror
+      calendarEventId: uuidSchema, // el internal event beta3na elly 3ayzeen ne-mirror-o
     }),
   );
   const db = serviceClient(c.env);
@@ -208,8 +208,8 @@ app.post('/api/integrations/google/events', authMiddleware, async (c) => {
 });
 
 // -------------------------------------------------------------- POST /sync ---
-// Pull events from the selected Google calendar into calendar_events
-// (source='google') for the next 60 days and prune stale ones.
+// Pull events men el Google calendar el selected gowa calendar_events
+// (source='google') lel 60 yom el gayeen w by-prune el stale menhom.
 app.post('/api/integrations/google/sync', authMiddleware, async (c) => {
   const auth = c.get('auth');
   const db = serviceClient(c.env);
@@ -263,7 +263,7 @@ app.post('/api/integrations/google/sync', authMiddleware, async (c) => {
       pageToken = page?.nextPageToken;
     } while (pageToken);
 
-    // prune events deleted in Google
+    // prune el events elly et-masa7t men Google
     const { data: existing } = await db
       .from('calendar_events')
       .select('id, google_event_id')
@@ -288,7 +288,7 @@ app.post('/api/integrations/google/sync', authMiddleware, async (c) => {
 });
 
 // --------------------------------------------------- GET  /events (google) ---
-// Lists the user's imported Google events for calendar display.
+// Lists el Google events el imported beta3et el user 3ashan el calendar display.
 app.get('/api/integrations/google/events', authMiddleware, async (c) => {
   const auth = c.get('auth');
   const db = serviceClient(c.env);

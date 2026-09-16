@@ -428,7 +428,7 @@ function ProjectDetailById({ id }: { id: string | null }) {
   );
 }
 
-/* ---------------------------------------------------------- deliverables --- */
+/* ---------------------------------------------------------- el deliverables --- */
 type Deliverable = { id: string; title: string; description: string | null; status: string; due_date: string | null; notes: string | null };
 
 const DELIV_STATUS: Record<string, { label: string; variant: 'default' | 'warning' | 'success' | 'destructive' | 'accent' }> = {
@@ -560,7 +560,7 @@ function DeliverablesTab({ projectId, canManage }: { projectId: string; canManag
   );
 }
 
-/* ---------------------------------------------------------------- media --- */
+/* ---------------------------------------------------------------- el media --- */
 type DocRow = { id: string; name: string; mime_type: string; size_bytes: number; created_at: string };
 
 function MediaTab({ projectId, canUpload, canDelete }: { projectId: string; canUpload: boolean; canDelete: boolean }) {
@@ -690,7 +690,7 @@ function MediaTab({ projectId, canUpload, canDelete }: { projectId: string; canU
   );
 }
 
-/** Lazily resolves a short-lived signed URL for an image preview. */
+/** by-geeb el signed URL el 2aseer el 3omr lel image preview 3and el lazem (lazily). */
 function MediaThumb({ id }: { id: string }) {
   const { data } = useQuery({
     queryKey: ['media-thumb', id],

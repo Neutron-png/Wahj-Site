@@ -44,9 +44,9 @@ export async function loadGoogleConnection(
 }
 
 /**
- * Pushes an internal calendar event into a user's selected Google Calendar,
- * including attendee emails (Google sends the invitations) and a reminder.
- * Never throws - failures are recorded on the target row.
+ * By-push el calendar event el internal gowa el Google Calendar el selected
+ * beta3 el user, ma3 el attendee emails (Google howa elly by-ba3t el invitations)
+ * w reminder. 3atan ma by-throw — el failures byet-safto 3ala el row el target.
  */
 export async function pushEventToGoogle(
   env: Env,
@@ -106,9 +106,9 @@ export async function pushEventToGoogle(
 }
 
 /**
- * Removes mirrored events from the owner's selected Google Calendar.
- * Best-effort and never throws - a Google outage must not block a local delete.
- * Pairs may come from the event row itself and/or its attendee rows.
+ * By-remove el mirrored events men el Google Calendar el selected beta3et el owner.
+ * Best-effort w 3atan ma by-throw — outage beta3 Google mosh lazem y-block el delete
+ * el local. El pairs momken tegy men el event row nafso w/aw el attendee rows beta3to.
  */
 export async function removeEventsFromGoogle(
   env: Env,

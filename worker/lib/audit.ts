@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 type AuditActor = { userId: string; email: string | null; ip: string | null; userAgent: string | null };
 
-/** Append an immutable security audit record. Never throws to the caller. */
+/** By-append el security audit record el immutable. 3atan ma by-throw lel caller. */
 export async function audit(
   db: SupabaseClient,
   auth: AuditActor,
@@ -28,7 +28,7 @@ export async function audit(
   }
 }
 
-/** Lightweight activity feed entry (dashboard "recent activity"). */
+/** Entry khafifa fel activity feed (dashboard "recent activity"). */
 export async function activity(
   db: SupabaseClient,
   actorId: string | null,
@@ -50,7 +50,7 @@ export async function activity(
   }
 }
 
-/** Create an in-app notification. Never throws. */
+/** By-create in-app notification. 3atan ma by-throw. */
 export async function notify(
   db: SupabaseClient,
   userId: string,
@@ -77,7 +77,7 @@ export async function notifyMany(
   await Promise.all(userIds.map((id) => notify(db, id, type, title, body, link)));
 }
 
-/** Strip obviously sensitive fields before persisting before/after snapshots. */
+/** By-strip el sensitive fields el bayna 3abel ma el before/after snapshots yet-persist-o. */
 function sanitize(value: unknown): Record<string, unknown> | unknown[] | null {
   if (value === null || typeof value !== 'object') return value as Record<string, unknown> | null;
   const clone: Record<string, unknown> = { ...(value as Record<string, unknown>) };

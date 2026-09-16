@@ -54,7 +54,7 @@ app.get('/api/dashboard', requirePermission('dashboard.view'), async (c) => {
     attendanceCounts[r.status] = (attendanceCounts[r.status] ?? 0) + 1;
   }
 
-  // my open tasks
+  // el open tasks beta3ty
   const myTasks = auth.employeeId
     ? await db
         .from('tasks')

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-/** Sets the document title for app pages. */
+/** by-7ot el document title lel pages bta3et el app. */
 export function usePageTitle(title: string) {
   const location = useLocation();
   useEffect(() => {

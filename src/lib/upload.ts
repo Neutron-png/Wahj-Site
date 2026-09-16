@@ -2,7 +2,7 @@ import { post } from './api';
 
 export const MAX_UPLOAD_SIZE = 25 * 1024 * 1024;
 
-/** Reads a File and returns the payload shape the upload endpoint expects. */
+/** by-era el File w by-rajje3 el payload shape el upload endpoint by-estanna-ha. */
 export async function fileToUploadPayload(file: File): Promise<{
   name: string;
   mimeType: string;
@@ -24,7 +24,7 @@ export async function fileToUploadPayload(file: File): Promise<{
   };
 }
 
-/** Uploads a file as a project media/document item. */
+/** by-2a3ad file 3ala eno media/document item bta3 project. */
 export function uploadProjectFile(file: File, projectId: string) {
   return fileToUploadPayload(file).then((payload) =>
     post('/api/documents/upload', {

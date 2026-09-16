@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * First-admin bootstrap (offline/CLI path).
+ * Bootstrap lel admin el awal (taree2 el offline/CLI).
  *
  * Usage:
  *   node scripts/bootstrap-admin.mjs you@wahj.studio [--password "S3cure..."]
  *
- * Requires SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY in .env.local (server-side
- * only - the service key must never reach the browser).
+ * Mehtageen SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY fel .env.local (server-side
+ * bas - key el service lazem omran matewselsh lel browser).
  *
  * Behavior:
- *  - Creates the user if it doesn't exist (email confirmed) or reuses it.
- *  - Grants the `super_admin` role.
- *  - Records an audit + activity entry.
- *  - Refuses to run if a super admin already exists (fail closed).
+ *  - Beye3mel el user law mafeesh (email confirmed) aw bey-esta3melo el mawgood.
+ *  - Beye3ty el role `super_admin`.
+ *  - Bey-segel audit + activity entry.
+ *  - Bey-ard yeshghal law feeh super admin mawgood ba2 (fail closed).
  */
 import { createClient } from '@supabase/supabase-js';
 import { config } from 'dotenv';
@@ -60,7 +60,7 @@ if (roleErr || !role) {
   process.exit(1);
 }
 
-// find or create the user
+// dawwar 3ala el user aw e3melo
 let userId;
 const { data: listData } = await db.auth.admin.listUsers({ perPage: 1000 });
 const existing = listData?.users?.find((u) => u.email?.toLowerCase() === email.toLowerCase());

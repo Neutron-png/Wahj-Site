@@ -67,14 +67,14 @@ export function LoginPage() {
             ? 'Please verify your email address first — check your inbox for the verification link.'
             : err.message,
       );
-      // record failed attempt (server-side audit trail)
+      // sejjel el mu7awela el fa4ala (el audit trail by-t-sajjel 3and el server)
       void post('/api/auth/login-event', { event: 'failed', email }).catch(() => undefined);
       setBusy(false);
       return;
     }
     try {
       await post('/api/auth/login-event', { event: 'login', email });
-    } catch { /* non-fatal */ }
+    } catch { /* me4 fatal */ }
     toast({ title: 'Welcome back', variant: 'success' });
     navigate(from, { replace: true });
   };
@@ -157,7 +157,7 @@ export function ResetPasswordPage() {
   const [hasSession, setHasSession] = useState(false);
 
   useEffect(() => {
-    // The reset link contains a code/PKCE that supabase-js exchanges on load.
+    // el reset link fih code/PKCE el supabase-js by-exchange-ho 3and el load.
     supabase.auth.getSession().then(({ data }) => {
       setHasSession(!!data.session);
       setSessionChecked(true);
@@ -168,7 +168,7 @@ export function ResetPasswordPage() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // If we arrived with ?code= but no session yet, try exchanging explicitly
+  // law gehna m3a ?code= bas lesa ma-fe4ash session, ne7awel nel-exchange-ha bel-3alani
   useEffect(() => {
     const code = searchParams.get('code');
     if (code && !hasSession) {
@@ -230,7 +230,7 @@ export function ResetPasswordPage() {
   );
 }
 
-/** First-admin bootstrap: claim Super Admin while the workspace is unclaimed. */
+/** bootstrap lel awal admin: el Super Admin by-t-claim wa7ed el workspace lesa ma-t-claime4. */
 export function SetupPage() {
   usePageTitle('First Admin Setup');
   const { session, me } = useAuth();

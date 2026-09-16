@@ -3,8 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 const url = import.meta.env.VITE_SUPABASE_URL as string;
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 
-/** True when real Supabase credentials are present (placeholder values are
- *  used in fresh checkouts so the app boots for a preview). */
+/** true lama el Supabase credentials el 7a2e2iya mawgooda (el placeholder values
+ *  by-est5demo-ha fel checkouts el gedida 3ashan el app ye-boot lel preview). */
 export const isSupabaseConfigured =
   !!url &&
   !!publishableKey &&

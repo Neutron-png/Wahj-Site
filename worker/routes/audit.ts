@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+﻿import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { success, Errors } from '../lib/errors';
@@ -27,7 +27,7 @@ app.get('/api/audit-logs', requirePermission('audit_logs.view'), async (c) => {
   if (q.entity) query = query.eq('entity', q.entity);
   if (q.entityId) query = query.eq('entity_id', q.entityId);
   if (q.actorId) query = query.eq('actor_id', q.actorId);
-  if (q.search) { const _s = sanitizeSearch(q.search); if (_s) query = query.ilike('action', `%\${_s}%`); }
+  if (q.search) { const _s = sanitizeSearch(q.search); if (_s) query = query.ilike('action', `%${_s}%`); }
   const from = (q.page - 1) * q.perPage;
   const { data, error, count } = await query.order('created_at', { ascending: false }).range(from, from + q.perPage - 1);
   if (error) throw Errors.internal();
@@ -63,7 +63,7 @@ app.get('/api/login-events', requirePermission('audit_logs.view'), async (c) => 
 });
 
 
-/** Sanitizes user-supplied search terms before PostgREST filter interpolation. */
+/** By-sanitize el search terms el user-supplied 3abel el PostgREST filter interpolation. */
 function sanitizeSearch(raw: string): string {
   return raw
     .replace(/[^a-zA-Z0-9\u0600-\u06FF\s@-]/g, '')

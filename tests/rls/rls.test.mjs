@@ -1,19 +1,20 @@
 #!/usr/bin/env node
 /**
- * REAL RLS tests against the Supabase database.
+ * Tests RLS ha2ee2eya 3al database betaa3 Supabase.
  *
- * Verifies at the DATABASE level that:
- *   1. User A cannot see user B's attendance rows.
- *   2. User A cannot update another user's profile.
- *   3. Employee cannot select audit_logs.
- *   4. Client cannot write to user_roles / roles / permissions.
- *   5. Client cannot insert into audit_logs / login_events.
- *   6. Disabled (is_active=false) users see nothing.
- *   7. Employee cannot read clients (no clients.view for baseline? baseline HAS
- *      clients-less set -> verified by role assignment in test).
+ * Bey-verifi 3ala mostawa el DATABASE en:
+ *   1. User A may-yeshofsh rows el attendance betaa3 user B.
+ *   2. User A may-yederjsh update lel profile betaa3 user tani.
+ *   3. El employee may-yeshofsh audit_logs.
+ *   4. El client may-yektbsh fel user_roles / roles / permissions.
+ *   5. El client may-y-insertsh fel audit_logs / login_events.
+ *   6. El users el disabled (is_active=false) may-yeshofsh haga.
+ *   7. El employee may-yreadsh el clients (mafeesh clients.view lel baseline?
+ *      el baseline 3andaha set men gher clients -> bey-verifi men khelal
+ *      assignment lel role fel test).
  *
- * Requires DATABASE_URL (session pooler) + SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
- * + VITE_SUPABASE_PUBLISHABLE_KEY in .env.local.
+ * Mehtageen DATABASE_URL (session pooler) + SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
+ * + VITE_SUPABASE_PUBLISHABLE_KEY fel .env.local.
  *
  * Run: npm run test:rls
  */
@@ -46,7 +47,7 @@ const check = (name, cond, extra = '') => {
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 const stamp = Date.now();
 
-// two test users
+// users etnein lel test
 async function makeUser(email, roleKeys) {
   const { data: created } = await admin.auth.admin.createUser({ email, password: 'Rls-Test-123!', email_confirm: true });
   const userId = created.user.id;
@@ -63,10 +64,10 @@ async function makeUser(email, roleKeys) {
 const pg = new Client({ connectionString: DATABASE_URL, ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
 await pg.connect();
 
-// Run a query "as" a specific user: set the authenticated role + JWT claims
-// (the same mechanism PostgREST uses) so RLS policies evaluate auth.uid().
-// NOTE: is_local=false (session-persistent) — with autocommit single-statement
-// queries, a transaction-local setting would be discarded before the query runs.
+// Run query "be esm" user mo3ayan: e3mel set lel role el authenticated + JWT claims
+// (nafs mechanism el PostgREST bey-estekhdomo) 3ashan RLS policies te-list el auth.uid().
+// Mola7aza: is_local=false (session-persistent) — m3a queries autocommit
+// single-statement, el setting el transaction-local hayet-lagha 2abl ma el query yeshteghal.
 async function userQuery(jwt, sub, sql, params = []) {
   const claims = JSON.stringify({ sub, role: 'authenticated', aud: 'authenticated' });
   await pg.query("select set_config('role', 'authenticated', false)");
@@ -85,7 +86,7 @@ try {
 }
 
 try {
-  // 1. attendance isolation
+  // 1. isolation lel attendance
   await admin.from('attendance').upsert({
     employee_id: (await admin.from('employees').select('id').eq('profile_id', userA.userId).single()).data.id,
     work_date: new Date().toISOString().slice(0, 10),
@@ -102,7 +103,7 @@ try {
     check('User A sees own attendance', res.rows[0].c === 1, `got ${res.rows[0].c}`);
   }
 
-  // 2. profile update isolation
+  // 2. isolation fel update lel profile
   try {
     await userQuery(userB.jwt, userB.userId, "update profiles set full_name = 'HACKED' where id = $1", [userA.userId]);
     const { data: profile } = await admin.from('profiles').select('full_name').eq('id', userA.userId).single();
@@ -111,13 +112,13 @@ try {
     check('User B cannot modify User A profile', true);
   }
 
-  // 3. audit_logs unreadable by employees
+  // 3. audit_logs may-t-readsh men el employees
   {
     const res = await userQuery(userB.jwt, userB.userId, 'select count(*)::int as c from audit_logs');
     check('Employee cannot read audit_logs via RLS', res.rows[0].c === 0, `got ${res.rows[0].c}`);
   }
 
-  // 4. RBAC tables not writable
+  // 4. tables el RBAC mafeeha ketaba
   try {
     await userQuery(userB.jwt, userB.userId, 'insert into user_roles (user_id, role_id) select $1, id from roles where key = $2', [userB.userId, 'super_admin']);
     const { count } = await admin.from('user_roles').select('user_id', { count: 'exact', head: true }).eq('user_id', userB.userId).eq('roles.key', 'super_admin');
@@ -126,7 +127,7 @@ try {
     check('Client cannot self-grant super_admin', true);
   }
 
-  // 5. audit append-only: no direct insert
+  // 5. audit append-only: mafeesh insert direct
   try {
     await userQuery(userB.jwt, userB.userId, "insert into audit_logs (action, entity) values ('fake', 'x')");
     const { count } = await admin.from('audit_logs').select('id', { count: 'exact', head: true }).eq('action', 'fake');
@@ -142,7 +143,7 @@ try {
     check('Client cannot insert login_events', true);
   }
 
-  // 6. disabled users see nothing
+  // 6. el users el disabled may-yeshofsh haga
   await admin.from('profiles').update({ is_active: false }).eq('id', userB.userId);
   {
     const res = await userQuery(userB.jwt, userB.userId, 'select count(*)::int as c from profiles');
@@ -152,7 +153,7 @@ try {
   }
   await admin.from('profiles').update({ is_active: true }).eq('id', userB.userId);
 } finally {
-  // reset role
+  // ragga3 el role
   await pg.query("select set_config('role', 'postgres', false), set_config('request.jwt.claims', '', false)").catch(() => undefined);
 }
 

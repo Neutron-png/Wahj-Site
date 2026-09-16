@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 
-// Mirror of worker/lib/validate sanitization rules.
+// Mirror lel sanitization rules el fel worker/lib/validate.
 export function sanitizeFilename(name: string): string {
   const cleaned = name
     .normalize('NFKD')
@@ -35,7 +35,7 @@ describe('sanitizeFilename (file upload hardening)', () => {
   });
 });
 
-// Pagination clamps (worker/lib/validate paginationSchema)
+// Clamps lel pagination (worker/lib/validate paginationSchema)
 const paginationSchema = z.object({
   page: z.coerce.number().int().transform((n) => Math.max(1, n)).default(1),
   perPage: z.coerce.number().int().transform((n) => Math.min(100, Math.max(1, n))).default(20),
@@ -56,7 +56,7 @@ describe('pagination validation', () => {
   });
 });
 
-// Late-minutes calculation (worker/routes/attendance)
+// Hesab el dakay2 el talat (worker/routes/attendance)
 function computeMinutesLate(now: Date, workStart: string, graceMinutes: number, tzOffsetHours: number): number {
   const local = new Date(now.getTime() + tzOffsetHours * 3600_000);
   const [h, m] = workStart.split(':').map(Number);
@@ -73,11 +73,11 @@ describe('attendance late calculation', () => {
     expect(computeMinutesLate(now, '09:00', 15, 3)).toBe(0);
   });
   it('within grace → 0 late minutes', () => {
-    const now = new Date('2026-09-01T06:10:00Z'); // 09:10 company time
+    const now = new Date('2026-09-01T06:10:00Z'); // 09:10 wa2t el sherkha
     expect(computeMinutesLate(now, '09:00', 15, 3)).toBe(0);
   });
   it('beyond grace → late minutes counted', () => {
-    const now = new Date('2026-09-01T06:40:00Z'); // 09:40 company time
+    const now = new Date('2026-09-01T06:40:00Z'); // 09:40 wa2t el sherkha
     expect(computeMinutesLate(now, '09:00', 15, 3)).toBe(40);
   });
 });

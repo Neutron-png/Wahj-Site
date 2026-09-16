@@ -1,5 +1,5 @@
 // Cloudflare Workers configuration.
-// Production is the top-level config; staging uses [env.staging].
+// El production howa el top-level config; el staging by-estakhdom [env.staging].
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "wahj-platform",

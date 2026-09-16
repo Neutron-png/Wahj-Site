@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Database + storage backup export.
+ * Export backup lel database + storage.
  *
- * Creates a timestamped backup under ./backups/:
- *  - via Supabase CLI if available (`supabase db dump`) - preferred
- *  - otherwise writes a JSON export of all tables through the service key
+ * Beye3mel backup m3a timestamp taht ./backups/:
+ *  - 3an taree2 el Supabase CLI law metwafar (`supabase db dump`) - el afdal
+ *  - law la2 bey-ekteb JSON export lel tables kollaha men khelal key el service
  *
  * Usage:
- *   node scripts/backup.mjs            # full backup
- *   node scripts/backup.mjs --json     # force JSON export
+ *   node scripts/backup.mjs            # backup kamel
+ *   node scripts/backup.mjs --json     # e2fel JSON export 3ala tool
  */
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -30,7 +30,7 @@ const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const dir = join(process.cwd(), 'backups');
 mkdirSync(dir, { recursive: true });
 
-// Preferred: supabase CLI dump (requires `supabase login` + project link)
+// El afdal: dump men supabase CLI (mehtageen `supabase login` + link lel project)
 if (!process.argv.includes('--json')) {
   try {
     const out = join(dir, `wahj-db-${stamp}.sql`);

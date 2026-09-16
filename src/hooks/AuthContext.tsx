@@ -20,7 +20,7 @@ type AuthState = {
   user: User | null;
   me: Me | null;
   loading: boolean;
-  /** privileged role, session at AAL1 — must complete MFA before anything loads */
+  /** role 2emtiyazi, el session 3ala AAL1 — lazm el MFA yet-completes 2abl ma ay 7aga tet-load */
   mfaRequired: boolean;
   hasPermission: (perm: string) => boolean;
   hasAnyPermission: (...perms: string[]) => boolean;
@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await post('/api/auth/login-event', { event: 'logout' });
     } catch {
-      /* best effort */
+      /* best effort - law fa4al me4 mohem */
     }
     await supabase.auth.signOut();
     setMe(null);
