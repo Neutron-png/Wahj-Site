@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { success, Errors } from '../lib/errors';
 import { serviceClient } from '../lib/supabase';
-import { authMiddleware } from '../middleware/auth';
+import { authMiddleware, purgeAllAuthCache } from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';
 import { parseBody } from '../lib/validate';
 import { audit } from '../lib/audit';
@@ -21,8 +21,8 @@ app.get('/api/roles', requirePermission('roles.view'), async (c) => {
     db.from('user_roles').select('user_id, role_id'),
   ]);
 
-  // resolve holder identities with two flat queries (user_roles has no direct
-  // FK to employees, so a single embedded query is not possible)
+  // by-resolve el holder identities be etnein flat queries (user_roles ma 3andhash
+  // FK mo-bedr lel employees, fa single embedded query mosh momken)
   const userIds = [...new Set((userRolesRes.data ?? []).map((r) => (r as unknown as { user_id: string }).user_id))];
   const [{ data: profiles }, { data: emps }] = await Promise.all([
     userIds.length > 0 ? db.from('profiles').select('id, email, full_name, is_active').in('id', userIds) : Promise.resolve({ data: [] }),
@@ -52,7 +52,7 @@ app.get('/api/roles', requirePermission('roles.view'), async (c) => {
   });
 });
 
-// PUT role permission matrix (roles.manage)
+// PUT el permission matrix beta3et el role (roles.manage)
 app.put('/api/roles/:roleId/permissions', requirePermission('roles.manage'), async (c) => {
   const auth = c.get('auth');
   const roleId = c.req.param('roleId');
@@ -78,6 +78,9 @@ app.put('/api/roles/:roleId/permissions', requirePermission('roles.manage'), asy
     { permissions: (before ?? []).map((b) => b.permission_id) },
     { permissions: body.permissionIds },
   );
+  // bn-nshef el cache el kolo 3ashan el holders may-estesmerosh bel permissions
+  // el maso7a lel akher el AUTH_TTL
+  purgeAllAuthCache();
   return success(c, { ok: true });
 });
 
@@ -104,6 +107,7 @@ app.post('/api/roles', requirePermission('roles.manage'), async (c) => {
     await db.from('role_permissions').insert(body.permissionIds.map((pid) => ({ role_id: role.id, permission_id: pid })));
   }
   await audit(db, auth, 'role.create', 'role', role.id, null, body);
+  purgeAllAuthCache();
   return success(c, role, 201);
 });
 

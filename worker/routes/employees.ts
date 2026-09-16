@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+﻿import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { success, Errors } from '../lib/errors';
@@ -49,13 +49,13 @@ app.get('/api/employees', requirePermission('employees.view'), async (c) => {
   if (!q.includeDisabled.startsWith('t')) query = query.neq('status', 'terminated');
   if (q.departmentId) query = query.eq('department_id', q.departmentId);
   if (q.status) query = query.eq('status', q.status);
-  if (q.search) { const _s = sanitizeSearch(q.search); if (_s) query = query.ilike('profiles.full_name', `%\${_s}%`); }
+  if (q.search) { const _s = sanitizeSearch(q.search); if (_s) query = query.ilike('profiles.full_name', `%${_s}%`); }
   const from = (q.page - 1) * q.perPage;
   const { data, error, count } = await query
     .order('created_at', { ascending: false })
     .range(from, from + q.perPage - 1);
   if (error) throw Errors.internal();
-  // strip private fields for viewers without employees.view_all
+  // strip el private fields 3an el viewers men gheyr employees.view_all
   const canSeeAll = c.get('auth').permissions.has('employees.view_all');
   const rows = (data ?? []).map((e) => {
     const row = e as Record<string, unknown>;
@@ -117,9 +117,14 @@ app.post('/api/employees', requirePermission('employees.create'), async (c) => {
     console.error('[employee:create-auth-failed]', createErr.message);
     throw Errors.internal('Could not create the user account.');
   }
+  // el roles el privileged - grant beta3hom men el CREATE path lazem yekoon 3and
+  // el caller roles.assign kaman, 3ashan employees.create ma-tb2ash primitive
+  // lel privilege escalation (ma3molo mwazaf y3mel nafso super_admin)
+  const CREATE_PRIVILEGED_ROLES = new Set(['super_admin', 'ceo', 'hr_manager', 'finance_manager']);
+
   const userId = authUser.user!.id;
 
-  // profile is auto-created by the DB trigger; wait for it then update name
+  // el profile by-et-create automatic be el DB trigger; nestedanna ba3dein bn-update el name
   const { error: profileErr } = await db.from('profiles').update({ full_name: body.fullName }).eq('id', userId);
   if (profileErr) console.error('[employee:profile-update-failed]', profileErr.message);
 
@@ -140,12 +145,18 @@ app.post('/api/employees', requirePermission('employees.create'), async (c) => {
     .select(employeeSelect)
     .single();
   if (empErr) {
-    // roll back the auth user to avoid orphaned accounts
+    // roll back el auth user 3ashan man-seb-sh orphaned accounts
     await db.auth.admin.deleteUser(userId);
     throw Errors.conflict('Could not create the employee record. ' + (empErr.code === '23505' ? 'Employee code or email already in use.' : ''));
   }
 
   const { data: roleIds } = await db.from('roles').select('id, key').in('key', body.roleKeys);
+  const requestedPrivileged = (roleIds ?? []).filter((r) => CREATE_PRIVILEGED_ROLES.has(r.key));
+  if (requestedPrivileged.length > 0 && !auth.permissions.has('roles.assign')) {
+    // rollback lel auth user el 2adim - ma3molo employee account beta3b
+    await db.auth.admin.deleteUser(userId);
+    throw Errors.forbidden('Granting privileged roles requires the roles.assign permission.');
+  }
   if (roleIds && roleIds.length > 0) {
     await db.from('user_roles').insert(roleIds.map((r) => ({ user_id: userId, role_id: r.id, granted_by: auth.userId })));
   }
@@ -216,7 +227,7 @@ async function setDisabled(c: Parameters<typeof success>[0], id: string, disable
 
   await db.from('profiles').update({ is_active: !disable }).eq('id', row.profile_id);
   purgeAuthCache(row.profile_id);
-  // ban/unban in Supabase Auth revokes refresh tokens immediately
+  // ban/unban fel Supabase Auth by-revoke el refresh tokens foran
   await db.auth.admin.updateUserById(row.profile_id, { ban_duration: disable ? '876000h' : 'none' });
   await audit(db, auth, disable ? 'employee.disable' : 'employee.enable', 'employee', id, { is_active: row.profiles.is_active }, { is_active: !disable });
   await activity(db, auth.userId, disable ? 'employee.disabled' : 'employee.enabled', 'employee', id);
@@ -252,15 +263,21 @@ app.post('/api/employees/:id/roles', requirePermission('roles.assign'), async (c
   const { data: employee } = await db.from('employees').select('id, profile_id').eq('id', id).maybeSingle();
   if (!employee) throw Errors.notFound();
   const profileId = (employee as unknown as { profile_id: string }).profile_id;
-  if (profileId === auth.userId && body.action === 'revoke') {
+
+  // last-super-admin guard: bey-shtaghal lel AY revoke beta3 super_admin
+  // mosh bas el self-revoke - 3ashan el workspace ma-yefdalshe-ZERO super admins
+  if (body.action === 'revoke' && body.roleKey === 'super_admin') {
     const { count } = await db
       .from('user_roles')
       .select('user_id', { count: 'exact', head: true })
       .eq('roles.key', 'super_admin');
-    const { data: myRoles } = await db.from('user_roles').select('roles(key)').eq('user_id', auth.userId);
-    const isLastSuper =
-      (count ?? 0) <= 1 && (myRoles ?? []).some((r) => (r as unknown as { roles: { key: string } }).roles.key === 'super_admin');
-    if (isLastSuper) throw Errors.badRequest('Cannot revoke the last Super Admin.');
+    if ((count ?? 0) <= 1) throw Errors.badRequest('Cannot revoke the last Super Admin.');
+  }
+
+  // self-grant guard: el 3andeho roles.assign bas mesh super_admin ma-y3arfsh
+  // y-3mel nafso super_admin (el escalate loop el classic)
+  if (body.action === 'grant' && body.roleKey === 'super_admin' && profileId === auth.userId) {
+    throw Errors.forbidden('You cannot grant Super Admin to yourself.');
   }
   const { data: role } = await db.from('roles').select('id, key').eq('key', body.roleKey).single();
   if (!role) throw Errors.badRequest('Unknown role.');
@@ -277,7 +294,7 @@ app.post('/api/employees/:id/roles', requirePermission('roles.assign'), async (c
 });
 
 
-/** Sanitizes user-supplied search terms before PostgREST filter interpolation. */
+/** By-sanitize el search terms el user-supplied 3abel el PostgREST filter interpolation. */
 function sanitizeSearch(raw: string): string {
   return raw
     .replace(/[^a-zA-Z0-9\u0600-\u06FF\s@-]/g, '')
