@@ -73,10 +73,10 @@ export default function CalendarPage() {
     onError: (err) => toast({ title: 'Failed', description: err instanceof Error ? err.message : undefined, variant: 'error' }),
   });
 
-  // Build a month grid
+  // nebny el month grid
   const grid = useMemo(() => {
     const first = new Date(cursor.year, cursor.month, 1);
-    const startDay = first.getDay(); // 0 = Sunday
+    const startDay = first.getDay(); // 0 = el a7ad
     const daysInMonth = new Date(cursor.year, cursor.month + 1, 0).getDate();
     const cells: (Date | null)[] = [];
     for (let i = 0; i < startDay; i++) cells.push(null);

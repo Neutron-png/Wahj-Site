@@ -24,7 +24,7 @@ app.get('/api/announcements', requirePermission('announcements.view'), async (c)
     query = query.or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);
   }
   if (!auth.permissions.has('announcements.manage')) {
-    // narrow to company-wide + own department (RLS also enforces)
+    // narrow lel company-wide + el department beta3ty (RLS by-enforce kaman)
     const { data: emp } = await db.from('employees').select('department_id').eq('profile_id', auth.userId).maybeSingle();
     const deptId = emp ? (emp as { department_id: string | null }).department_id : null;
     query = query.or(`audience_department_id.is.null${deptId ? `,audience_department_id.eq.${deptId}` : ''}`);
@@ -65,7 +65,7 @@ app.post('/api/announcements', requirePermission('announcements.manage'), async 
     .single();
   if (error) throw Errors.internal();
 
-  // notify audience
+  // notify el audience
   let userIds: string[] = [];
   if (body.audienceDepartmentId) {
     const { data: emps } = await db.from('employees').select('profile_id').eq('department_id', body.audienceDepartmentId).eq('status', 'active');

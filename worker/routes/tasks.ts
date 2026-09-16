@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+﻿import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { success, Errors } from '../lib/errors';
@@ -37,7 +37,7 @@ app.get('/api/tasks', requirePermission('tasks.view'), async (c) => {
   if (q.priority) query = query.eq('priority', q.priority);
   if (q.tag) query = query.contains('tags', [q.tag]);
   if (q.mine === 'true' && c.get('auth').employeeId) query = query.eq('assignee_id', c.get('auth').employeeId);
-  if (q.search) { const _s = sanitizeSearch(q.search); if (_s) query = query.ilike('title', `%\${_s}%`); }
+  if (q.search) { const _s = sanitizeSearch(q.search); if (_s) query = query.ilike('title', `%${_s}%`); }
 
   const orderMap = {
     due: { column: 'due_date', ascending: true },
@@ -147,7 +147,7 @@ app.patch('/api/tasks/:id', requirePermission('tasks.update'), async (c) => {
   const { data: task, error } = await db.from('tasks').update(patch).eq('id', id).select(taskSelect).single();
   if (error) throw Errors.internal('Update failed.');
 
-  // notify new assignee on reassignment
+  // notify el assignee el geded 3ala el reassignment
   const afterRow = task as unknown as { assignee: { profile_id: string } | null; title: string };
   if (afterRow.assignee && afterRow.assignee.profile_id !== beforeRow.assignee?.profile_id) {
     await notify(db, afterRow.assignee.profile_id, 'task.assigned', 'Task assigned to you', afterRow.title, `/app/tasks/${id}`);
@@ -213,7 +213,7 @@ app.post('/api/tasks/reorder', requirePermission('tasks.update'), async (c) => {
 });
 
 
-/** Sanitizes user-supplied search terms before PostgREST filter interpolation. */
+/** By-sanitize el search terms el user-supplied 3abel el PostgREST filter interpolation. */
 function sanitizeSearch(raw: string): string {
   return raw
     .replace(/[^a-zA-Z0-9\u0600-\u06FF\s@-]/g, '')

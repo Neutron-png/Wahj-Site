@@ -34,8 +34,8 @@ const queryClient = new QueryClient({
   },
 });
 
-/** Frontend route guard - UI convenience only. Every API call and all data
- *  access is independently enforced by the Worker + Supabase RLS. */
+/** el route guard bta3 el frontend - lel UI bas. kol API call w kol el data
+ *  access by-et-enforce men el Worker + Supabase RLS bel esteqlal. */
 function RequirePermission({ children, anyPerm }: { children: ReactNode; anyPerm?: string[] }) {
   const { session, me, loading, hasAnyPermission } = useAuth();
   const location = useLocation();
@@ -68,8 +68,8 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <Routes>
-              {/* The public website is the original WAHJ site served by the Worker
-                  at `/` (with CMS content injected). In `vite dev` it lives at /site/.
+              {/* el website el 3am howa site WAHJ el asly el by-serving-ha el Worker
+                  3ala `/` (ma3 el CMS content da5el feha). Fel `vite dev` betkon 3ala /site/.
 
               Auth */}
               <Route path="/login" element={<LoginPage />} />
@@ -77,7 +77,7 @@ export default function App() {
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/setup" element={<SetupPage />} />
 
-              {/* Employee portal */}
+              {/* el portal bta3 el employees */}
               <Route path="/dashboard" element={<Navigate to="/app" replace />} />
               <Route path="/app" element={<AppLayout />}>
                 <Route index element={<RequirePermission anyPerm={['dashboard.view']}><Dashboard /></RequirePermission>} />
@@ -99,7 +99,7 @@ export default function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
 
-              {/* Admin panel */}
+              {/* el admin panel */}
               <Route path="/admin" element={<AppLayout />}>
                 <Route path="employees" element={<RequirePermission anyPerm={['employees.view']}><EmployeesPage /></RequirePermission>} />
                 <Route path="departments" element={<RequirePermission anyPerm={['departments.view']}><DepartmentsPage /></RequirePermission>} />
@@ -111,8 +111,8 @@ export default function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
 
-              {/* `/` is the public WAHJ site (Worker-served). If the React app is
-                  opened at `/` directly (e.g. vite dev), send users to login. */}
+              {/* `/` howa site WAHJ el 3am (el Worker el by-serving-ha). law el React app
+                  yet-fata7 3ala `/` 3ala tool (3an taree2 fel vite dev), by-baat el users 3ala el login. */}
               <Route path="/" element={<Navigate to="/login" replace />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

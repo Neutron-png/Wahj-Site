@@ -115,7 +115,7 @@ app.post('/api/leave-requests', requirePermission('leave.create'), async (c) => 
     .single();
   if (error) throw Errors.badRequest('Could not submit request (duplicate dates or invalid data).');
 
-  // notify approvers: HR managers + CEO + line manager
+  // notify el approvers: HR managers + CEO + line manager
   const { data: approvers } = await db
     .from('user_roles')
     .select('user_id, roles(key)')
@@ -162,7 +162,7 @@ app.post('/api/leave-requests/:id/review', async (c) => {
     end_date: string;
   };
 
-  // authorization nuance: a non-super/ceo reviewer may not review their own request
+  // authorization nuance: reviewer mosh super/ceo ma-y2drsh y-review el request beta3o
   const isSelf = beforeRow.employee.profile_id === auth.userId;
   const elevated = auth.roles.includes('super_admin') || auth.roles.includes('ceo');
   if (isSelf && !elevated) throw Errors.forbidden('You cannot review your own leave request.');
@@ -188,7 +188,7 @@ app.post('/api/leave-requests/:id/review', async (c) => {
     '/app/leave',
   );
 
-  // approved leave creates calendar entries for visibility
+  // el approved leave by-create calendar entries 3ashan el visibility
   if (body.decision === 'approved') {
     await db.from('calendar_events').upsert(
       {

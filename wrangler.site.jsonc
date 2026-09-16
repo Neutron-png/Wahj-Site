@@ -1,5 +1,5 @@
-// PUBLIC WEBSITE deployment (separate from the admin/CMS worker).
-// Serves ONLY the public WAHJ website + the public read-only content endpoint.
+// PUBLIC WEBSITE deployment (mon7asel 3an el admin/CMS worker).
+// By-serve BAS el public WAHJ website + el public read-only content endpoint.
 // Deploy with: npm run deploy:site
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -26,5 +26,5 @@
   }
   // SECRETS (set with: npx wrangler secret put <NAME> -c wrangler.site.jsonc):
   //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-  // (read-only use: site_content + site_previews snapshots)
+  // (estekhdam read-only: site_content + site_previews snapshots)
 }

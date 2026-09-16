@@ -45,7 +45,7 @@ export default function WebmailPage() {
         <p className="text-xs text-muted-foreground">Company email — powered by Purelymail.</p>
       </div>
 
-      {/* Your mailbox */}
+      {/* el mailbox bta3ek */}
       <Card>
         <CardHeader>
           <CardTitle>Your Mailbox</CardTitle>
@@ -87,7 +87,7 @@ export default function WebmailPage() {
         </CardContent>
       </Card>
 
-      {/* Setup guide */}
+      {/* el setup guide */}
       <Card>
         <CardHeader>
           <CardTitle>Connect a Mail App (optional)</CardTitle>
@@ -104,7 +104,7 @@ export default function WebmailPage() {
         </CardContent>
       </Card>
 
-      {/* Team mailboxes (admins / HR) */}
+      {/* el mailboxes bta3et el team (el admins / el HR) */}
       {canSeeTeam && (
         <Card>
           <CardHeader>

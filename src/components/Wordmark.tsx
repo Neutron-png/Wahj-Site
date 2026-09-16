@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { cn } from '../lib/utils';
 
-/** The WAHJ brand mark (official starburst logo, ink on transparent). */
+/** el brand mark bta3 WAHJ (el starburst logo el rasmy, ink 3ala transparent). */
 export function WahjMark({ size = 28, className }: { size?: number; className?: string }) {
   return (
     <img

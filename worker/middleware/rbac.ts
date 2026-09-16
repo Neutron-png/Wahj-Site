@@ -2,8 +2,8 @@ import type { Context, Next } from 'hono';
 import type { AppEnv } from '../env';
 import { Errors } from '../lib/errors';
 
-/** Application-level RBAC. The database RLS layer is the second line of defense;
- *  this is the first. Fails closed. */
+/** Application-level RBAC. El RLS layer fel database hiya line of defense el tania;
+ *  di el awalanya. By-fail closed. */
 export function requirePermission(...required: string[]) {
   return async (c: Context<AppEnv>, next: Next) => {
     const auth = c.get('auth');
@@ -15,8 +15,8 @@ export function requirePermission(...required: string[]) {
   };
 }
 
-/** Ensures the actor can access the given employee record (self, subordinate,
- *  or holders of employees.view). Prevents IDOR on /employees/:id paths. */
+/** By-confirm en el actor y2dr y-access el employee record el ma7took (self, subordinate,
+ *  aw holders beta3et employees.view). By-mana3 IDOR 3ala /employees/:id paths. */
 export function requireEmployeeAccess(getTargetEmployeeId: (c: Context<AppEnv>) => string | null | undefined) {
   return async (c: Context<AppEnv>, next: Next) => {
     const auth = c.get('auth');
@@ -24,7 +24,7 @@ export function requireEmployeeAccess(getTargetEmployeeId: (c: Context<AppEnv>) 
     if (!target) throw Errors.badRequest('Employee id required.');
     if (auth.permissions.has('employees.view_all')) return next();
     if (target === auth.employeeId) return next();
-    // department heads and line managers: verify via DB relationship
+    // department heads w line managers: by-verify 3an tareek DB relationship
     const { serviceClient } = await import('../lib/supabase');
     const db = serviceClient(c.env);
     const { data } = await db

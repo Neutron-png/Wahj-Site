@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+﻿import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { success, Errors } from '../lib/errors';
@@ -20,7 +20,7 @@ app.get('/api/clients', requirePermission('clients.view'), async (c) => {
   const db = serviceClient(c.env);
   let query = db.from('clients').select(clientSelect, { count: 'exact' }).is('deleted_at', null);
   if (q.status) query = query.eq('status', q.status);
-  if (q.search) { const _s = sanitizeSearch(q.search); if (_s) query = query.ilike('name', `%\${_s}%`); }
+  if (q.search) { const _s = sanitizeSearch(q.search); if (_s) query = query.ilike('name', `%${_s}%`); }
   const from = (q.page - 1) * q.perPage;
   const { data, error, count } = await query.order('name').range(from, from + q.perPage - 1);
   if (error) throw Errors.internal();
@@ -157,7 +157,7 @@ function clean(body: Record<string, unknown>): Record<string, unknown> {
 }
 
 
-/** Sanitizes user-supplied search terms before PostgREST filter interpolation. */
+/** By-sanitize el search terms el user-supplied 3abel el PostgREST filter interpolation. */
 function sanitizeSearch(raw: string): string {
   return raw
     .replace(/[^a-zA-Z0-9\u0600-\u06FF\s@-]/g, '')

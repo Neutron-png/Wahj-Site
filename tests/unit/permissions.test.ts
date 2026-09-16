@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
-// Tests for the RBAC decision logic that the Worker replicates in memory.
-// The database `has_permission()` function is the source of truth; these tests
-// pin the client-side mirror used for route guards and UI.
+// Tests lel RBAC decision logic el Worker bey-3eed-ha fel memory.
+// El function `has_permission()` fel database howa el source of truth; el tests
+// de bey-pin el mirror el fel client el mostakhdem lel route guards w el UI.
 
 type RoleRow = { role: { key: string } | null; role_permissions: { permissions: { key: string } | null }[] };
 

@@ -36,7 +36,7 @@ export function handleApiError(err: unknown) {
   if (typeof err === 'object' && err !== null && 'code' in err && (err as { code: string }).code === '23505') {
     return Errors.conflict('A record with these unique values already exists.');
   }
-  // Log server-side, never expose internals to the client.
+  // Log server-side, 3atan ma n-expose internals lel client abadan.
   console.error('[api:unhandled]', err);
   return Errors.internal();
 }

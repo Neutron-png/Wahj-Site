@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Applies SQL migrations from supabase/migrations in filename order,
- * tracking applied files in a `schema_migrations` table.
+ * Bey-apply el SQL migrations el fe supabase/migrations betarteeb asamy el files,
+ * w bey-track el files el applied fel table `schema_migrations`.
  *
  * Usage: npm run db:migrate
- * Requires DATABASE_URL (Postgres connection string) in .env.local.
+ * Mehtageen DATABASE_URL (Postgres connection string) fel .env.local.
  *
- * Alternative: use the Supabase CLI - `supabase db push` - with the same files.
+ * Bedeel: estekhdem el Supabase CLI - `supabase db push` - be nafs el files.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

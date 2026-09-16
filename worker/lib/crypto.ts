@@ -1,5 +1,5 @@
-// AES-256-GCM encryption for OAuth tokens at rest, and HMAC signing for
-// stateless OAuth state parameters. Keys come from environment secrets.
+// AES-256-GCM encryption lel OAuth tokens at rest, w HMAC signing lel
+// stateless OAuth state parameters. El keys tegy men environment secrets.
 
 const enc = new TextEncoder();
 
@@ -9,7 +9,7 @@ function getKeyMaterial(secretBase64: string): Promise<CryptoKey> {
 }
 
 export function base64Decode(s: string): Uint8Array {
-  // accept both standard and base64url alphabets
+  // by-qabel el standard w el base64url alphabets el etnein
   let std = s.replace(/-/g, '+').replace(/_/g, '/');
   while (std.length % 4) std += '=';
   const bin = atob(std);

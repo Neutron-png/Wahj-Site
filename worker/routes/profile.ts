@@ -9,16 +9,16 @@ import { parseBody, parseQuery } from '../lib/validate';
 import { audit, activity, logLoginEvent } from '../lib/audit';
 
 const app = new Hono<AppEnv>();
-// auth middleware for everything in this module EXCEPT /api/auth/* — the
-// login-event endpoint must accept unauthenticated callers (failed logins).
+// auth middleware lel kol el gowa el module da MA-DA /api/auth/* — el
+// login-event endpoint lazem y-qabel callers men gheyr authentication (failed logins).
 app.use('/api/*', async (c, next) => {
   if (c.req.path.startsWith('/api/auth/')) return next();
   await authMiddleware(c, next);
 });
 
 // ------------------------------------------- POST /auth/login-event (public) ---
-// Client-side audit trail for login/logout/failed attempts. Rate limited and
-// validated; stored via service role because the table is not client-writable.
+// Client-side audit trail lel login/logout/failed attempts. Rate limited w
+// validated; by-et-saf fel service role 3ashan el table mosh client-writable.
 app.post('/api/auth/login-event', strictLimit, async (c) => {
   const body = await parseBody(
     c,
@@ -94,7 +94,7 @@ app.post('/api/me/change-password', strictLimit, async (c) => {
     }),
   );
   const db = serviceClient(c.env);
-  // verify current password by signing in
+  // by-verify el current password be sign in
   const { error: signInError } = await db.auth.signInWithPassword({
     email: auth.email,
     password: body.currentPassword,
@@ -125,9 +125,9 @@ app.get('/api/me/login-events', async (c) => {
 app.post('/api/me/revoke-other-sessions', strictLimit, async (c) => {
   const auth = c.get('auth');
   const db = serviceClient(c.env);
-  // Banning for 1 second forces Supabase Auth to revoke all refresh tokens;
-  // the client immediately refreshes with its in-memory access token, then we
-  // lift the ban. Every other device must sign in again.
+  // El ban lel second wa7eda by-force Supabase Auth y-revoke kol el refresh tokens;
+  // el client by-refresh foran be el in-memory access token beta3o, w ba3dein
+  // bn-shel el ban. Kol device tanya lazem t-sign in tani.
   const { error: banErr } = await db.auth.admin.updateUserById(auth.userId, { ban_duration: '1s' });
   if (banErr) throw Errors.internal('Could not revoke sessions.');
   const { error: unbanErr } = await db.auth.admin.updateUserById(auth.userId, { ban_duration: 'none' });
