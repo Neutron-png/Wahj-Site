@@ -15,9 +15,9 @@
 <style>
 /* ==========================================================================
    WAHJ — DESIGN SYSTEM
-   A single, committed dark cinematic world. Black, near-black, white, soft
-   gray, thin borders, large type, deep negative space. No second theme:
-   the identity IS the darkness, so every colour is painted explicitly.
+   3alam cinematic eswad mot-sabeta wa7da. Aswad, gamed el aswad, abyad, gray
+   hadi3, borders ra2i3a, type kabir, negative space 3ame2. Mafesh theme tania:
+   el identity HOWA el swada, fa kol 3awn mat-rassem 3al madan.
    ========================================================================== */
 :root{
   /* surface */
@@ -33,7 +33,7 @@
   --ink-2:#a3a2a8;
   --ink-3:#6b6a71;
   --ink-4:#48474d;
-  /* accent — used with extreme restraint */
+  /* accent — mat-estekhdom bel 7ars (restraint) 3al madan */
   --accent:#e8e6e0;
   --warm:#d9bb8c;
   /* type */
@@ -89,12 +89,12 @@ ul{ margin:0; padding:0; list-style:none; }
 
 /* ---------------------------------------------------------------- logo */
 .logo{ display:inline-flex; align-items:center; gap:.46rem; }
-/* One <symbol>, four <use>s. `color` and `stroke-width` are inherited SVG
-   properties, so they cross into the shadow tree that <use> builds — which is
-   how each context recolours and re-weights the same mark without duplicating
-   the path. Stroke weight is set PER SIZE on purpose: the mark's rule is ~0.9
-   units in a 100 viewBox, which lands under half a pixel at nav size and
-   renders patchy, so small sizes carry an optically thicker stroke. */
+/* One <symbol>, arba3a <use>s. `color` w `stroke-width` properties SVG mat-werathet,
+   fa by-e3do lel shadow tree elly <use> by-benih — w da elly by-khali kol context
+   by-re-colour w by-re-weight nafs el mark men gher ma y-3ayed el path. El stroke
+   weight mat-3ayyn PER SIZE 3amd: el 7okm beta3 el mark ~0.9 units fel 100 viewBox,
+   elly by-nazel ta7t noss pixel 3and el nav size w by-render mat-rabat (patchy),
+   fa el 7agm el s3'eer by-shel stroke optically atkhar. */
 .logo-mark{
   width:34px; height:34px; flex:none; color:var(--ink); stroke-width:3.2;
   filter:drop-shadow(0 0 9px rgba(140,205,255,.34));
@@ -112,11 +112,11 @@ ul{ margin:0; padding:0; list-style:none; }
 .loader.done{ opacity:0; visibility:hidden; pointer-events:none; }
 
 /* ---- "ignition" ----------------------------------------------------------
-   وهج means glow, so the loader performs the name instead of spinning: the
-   mark opens as a cold, barely-lit outline, a single light sweeps through it,
-   and it catches — flaring past full and settling back to a steady burn while
-   the brand field rises behind it. A generic spinner would say nothing; this
-   is the one screen every visitor sees, so it states what the studio is. */
+   وهج ma3naha glow, fa el loader by-massl el esm bedal ma y-door: el mark
+   by-fta7 ka outline ta2 el ilmation, awda wa7da by-3odi 3abiro,
+   w by-2olged — by-sh3'al akhar men el motla2 w by-erga3 la7ta 7ara2 stabel
+   w el brand field by-2om warah. El spinner el 3adi ma by-2olsh 7aga; di
+   el shasha el wa7ida elly kol za2er by-shofha, fa lazm te-di3 el studio eh. */
 .loader-bg{
   position:absolute; inset:0; z-index:0;
   opacity:0; animation:ldField 1.5s var(--e-out) .12s forwards;
@@ -126,8 +126,8 @@ ul{ margin:0; padding:0; list-style:none; }
 
 .loader-mark{ position:relative; display:grid; place-items:center; gap:1.15rem; }
 .loader-mark .logo-mark{
-  /* scales with the screen — a fixed 74px mark is lost on a 2560 display and
-     overbearing on a 320 one */
+  /* by-et-scale m3a el shasha — mark sabeta 74px by-dah 3ala display 2560
+     w by-tkoon 3aleh 3ala display 320 */
   width:clamp(58px,6.2vw,116px); height:clamp(58px,6.2vw,116px);
   stroke-width:2.2; color:#fff;
   opacity:.15; transform:scale(.94); filter:none;
@@ -142,10 +142,10 @@ ul{ margin:0; padding:0; list-style:none; }
   100%{ opacity:1; transform:scale(1);
         filter:drop-shadow(0 0 14px rgba(160,220,255,.55)) drop-shadow(0 0 40px rgba(40,140,240,.4)); }
 }
-/* No separate "light sweep" element here: a diagonal band gets clipped by its
-   own box into a visible slab, and the only fix — overflow:hidden — would also
-   clip the mark's drop-shadow, which IS the effect. The flare in ldIgnite
-   above carries the moment on its own. */
+/* Mafesh element "light sweep" mon7asel hena: el band el mat-mayel by-et-2asa
+   be box nafso lel slab el 3ayan, wel 7al el wa7id — overflow:hidden — hay-2as
+   kaman el drop-shadow beta3 el mark, elly HOWA el effect. El flare fel ldIgnite
+   fo2 by-shel el la7za lewahdo. */
 
 .loader-word{
   font-family:var(--f-mono); font-size:max(.68rem,11px); color:var(--ink-3);
@@ -163,7 +163,7 @@ ul{ margin:0; padding:0; list-style:none; }
 }
 
 /* ==================================================== PAGE TRANSITION === */
-/* A short branded wipe. Not a spinner, not a generic loading screen. */
+/* A short branded wipe. Mosh spinner, mosh generic loading screen. */
 .curtain{ position:fixed; inset:0; z-index:8000; pointer-events:none; display:grid; }
 .curtain span{ background:var(--bg); transform:scaleY(0); transform-origin:bottom; }
 .curtain.in span{ transform:scaleY(1); transform-origin:bottom; transition:transform .42s var(--e-io); }
@@ -309,9 +309,9 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
 .btn-circle .ring i{ font-style:normal; }
 
 /* ========================================================= VISUAL SLOT === */
-/* A visual slot always fills its (positioned, sized) container. Every host
-   below is position:relative with a real height, so this is the one rule
-   that governs media everywhere. */
+/* A visual slot by-emla (positioned, sized) container beta3o omr ma. Kol host
+   taht position:relative be tol 7a2i2iya, fa di el rule el wa7ida elly by-hakom
+   el media mahal ma. */
 .cine{ position:absolute; inset:0; overflow:hidden; background:var(--bg-2); }
 .cine > canvas,.cine > img,.cine > video{
   position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
@@ -323,7 +323,7 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
 .rv.in{ opacity:1; transform:none; }
 .rv-d1{ transition-delay:.08s } .rv-d2{ transition-delay:.16s } .rv-d3{ transition-delay:.24s } .rv-d4{ transition-delay:.32s }
 
-/* line-by-line headline reveal: blur → sharp, mask up */
+/* headline reveal satr be satr: blur → sharp, mask up */
 .reveal-lines{ }
 .reveal-lines .ln{ display:block; overflow:hidden; }
 .reveal-lines .ln > span{
@@ -372,9 +372,9 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
   font-family:var(--f-mono); font-size:max(.66rem,11px); letter-spacing:.14em; text-transform:uppercase;
   color:var(--ink-4); white-space:nowrap; flex:none; padding-left:var(--pad);
 }
-/* Continuous marquee. The track holds the logo set twice; translating it by
-   exactly -50% lands the second copy where the first began, so the loop is
-   seamless with no jump. */
+/* Marquee mshtamal. El track by-shel el logo set marratein; el translation
+   be -50% bel zarb by-ta2 el noskha el tania mahal el bedaya beta3et el 2ola,
+   fa el loop seamless men gher na2l. */
 .trust-track{
   position:relative; flex:1; min-width:0; overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
@@ -389,9 +389,9 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
   flex:none; display:flex; align-items:center; justify-content:center; height:var(--mark-h);
   opacity:.42; transition:opacity .45s var(--e-out), transform .45s var(--e-out);
 }
-/* Height is set as a length, not 100%: a percentage height inside a centred
-   flex/grid area resolves against an indefinite box and falls back to auto,
-   which lets the logo size from its intrinsic width and overflow the strip. */
+/* El tol mat-3ayyn ka length, mesh 100%: el tol bel nesba gowa flex/grid area
+   mat-wasata by-et-7asab 3ala box gher mo7addad w by-raga3 lel auto, elly by-sab
+   el logo by-et-size men el 3ord el bezory beta3o w by-3odi el strip. */
 .trust-mark img{
   height:var(--mark-h); width:auto; max-width:230px; object-fit:contain; display:block;
 }
@@ -399,7 +399,7 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
 .trust-rail:hover .trust-mark{ opacity:.26; }
 .trust-rail .trust-mark:hover{ opacity:1; transform:scale(1.04); }
 @media (max-width:760px){
-  /* the label eats the row on a phone — stack it above the marquee instead */
+  /* el label by-akol el row 3ala el mobile — stackiha fo2 el marquee bedal */
   .trust{ --mark-h:32px; }
   .trust .wrap{ flex-direction:column; align-items:stretch; gap:1rem; padding-block:1.3rem; }
   .trust-label{ padding-inline:var(--pad); font-size:max(.6rem,11px); }
@@ -435,8 +435,8 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
 .svc-num{ font-family:var(--f-mono); font-size:.66rem; color:var(--ink-4); letter-spacing:.1em; }
 .svc-ico{ width:26px; height:26px; color:var(--ink-2); transition:color .45s; }
 .svc-card:hover .svc-ico{ color:var(--ink); }
-/* the global 1.02 is display-type leading; a card title that wraps to two
-   lines (e.g. "Booths & Exhibition Experiences") needs air between them */
+/* el 1.02 el 3alamiya howa el leading beta3et el display-type; 3enwan card
+   by-eltef lel satrain (e.g. "Booths & Exhibition Experiences") lazm air benhom */
 .svc-card h3{ font-size:1.12rem; letter-spacing:-.02em; line-height:1.18; }
 .svc-card p{ color:var(--ink-3); font-size:.85rem; line-height:1.6; flex:1; transition:color .45s; }
 .svc-card:hover p{ color:var(--ink-2); }
@@ -458,8 +458,8 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
 .filters button:hover{ color:var(--ink-2); border-color:var(--line); }
 .filters button.on{ color:var(--bg); background:var(--ink); border-color:var(--ink); }
 
-/* An editorial mosaic, not an equal grid: fixed row height + varied column
-   and row spans, so aspect ratios differ but rows always align. */
+/* Mosaic editorial, mesh equal grid: tol row sabeta + spans columns w safaf
+   mot-tanawo3, fa el aspect ratios betekhtalef bas el safaf by-et-ratab omr ma. */
 .work-grid{
   display:grid; grid-template-columns:repeat(12,1fr);
   grid-auto-rows:clamp(150px,15.5vw,230px); grid-auto-flow:dense; gap:1rem;
@@ -502,7 +502,7 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
   .work-card[data-span="lg"]{ grid-column:span 12; grid-row:span 1; }
 }
 @media (max-width:640px){
-  /* mobile is recomposed, not shrunk: the grid becomes a swipeable reel */
+  /* el mobile mat-3awad composition, mesh mat-sa3'ar: el grid by-t7awel reel swipeable */
   .work-grid{ display:flex; gap:.85rem; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:1rem; margin-inline:calc(var(--pad) * -1); padding-inline:var(--pad); scrollbar-width:none; }
   .work-grid::-webkit-scrollbar{ display:none; }
   .work-card,.work-card[data-span="lg"],.work-card[data-span="md"],.work-card[data-span="sm"]{ flex:0 0 80%; scroll-snap-align:center; height:62vw; max-height:340px; }
@@ -519,10 +519,10 @@ body.menu-open .nav-burger span::after{ transform:translateY(-6px) rotate(-45deg
 /* -------------------------------------------------------------- process */
 .proc{ display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; }
 .proc-step{ position:relative; display:flex; flex-direction:column; gap:1rem; align-items:flex-start; }
-/* The connector runs from this badge's right edge to the next badge's left
-   edge — i.e. across the column gap plus whatever column width sits past the
-   46px badge — not from the step's own (much wider) right edge, which used to
-   strand the line as an orphan dash floating in the gutter before each badge. */
+/* El connector by-geri men el 7affa el yameen beta3et el badge da lel 7affa el shmal
+   beta3et el badge el tali — ya3ni 3abr el column gap + ay 3ord column mawgod 2edem
+   el badge el 46px — mosh men el 7affa el yameen beta3et el step nafso (el a3rab
+   be keteer), elly kan by-sab el khat ka dash yteem tayeer fel gutter 2abl kol badge. */
 .proc-step::after{
   content:''; position:absolute; top:23px; left:56px; width:calc(100% + 1.5rem - 66px); height:1px;
   background:repeating-linear-gradient(90deg,var(--line-hi) 0 5px,transparent 5px 10px);
@@ -702,10 +702,11 @@ footer{ border-top:1px solid var(--line-2); padding-block:clamp(3rem,7vh,4.5rem)
 }
 
 @media (max-width:760px){
-  /* On a narrow frame the key visual runs full width behind the column, and
-     the mask fades the TOP — the headline sits there, and the arc's glow
-     pools low. Masking the bottom (as a generic texture would want) would
-     erase the brand element and leave only a faint scratch across the CTAs. */
+  /* 3ala el frame el day2a el key visual by-geri 3ord kolo wara el column, w
+     el mask by-etfada2 el TOP — el headline mat-3ala ganbo, w glow el arc
+     by-tkawem waten. El masking beta3et el bottom (zay el texture el 3adi
+     kan 3ayez) hay-msa7 el brand element w hay-sab bas khasha khafifa
+     3abr el CTAs. */
   .hero-visual{
     width:100%;
     -webkit-mask-image:linear-gradient(180deg,transparent 0%,transparent 30%,#000 62%,#000 100%);
@@ -724,18 +725,19 @@ footer{ border-top:1px solid var(--line-2); padding-block:clamp(3rem,7vh,4.5rem)
 /* ==========================================================================
    INPUT MODALITY & VIEWPORT EXTREMES
    --------------------------------------------------------------------------
-   The layout above is fluid and needed no breakpoint rescue. What it did need
-   is this: the site is browsed by prospective clients on phones as often as on
-   a studio monitor, and the two are different input devices, not just two
-   widths. Everything below is about the hand and the eye, not the grid.
+   El layout fo2 fluid w ma kanash lazm breakpoint rescue. Elly kan lazm howa
+   da: el site by-bnagesh be nas nas 3ala el phones zay el studio monitor, w
+   el etnein devices input mokhtalef, mesh bas etnein widths. Kol 7aga taht
+   3an el id w el ain, mosh el grid.
    ========================================================================== */
 
-/* ---- touch: every control gets a real target ----------------------------
-   Fine-pointer sizing is driven by the type, which leaves the filter chips
-   ~17px tall and the burger 32px — fine for a cursor, too small for a thumb.
-   These are raised to the 44px floor ONLY under coarse pointers, so the
-   desktop composition keeps its restraint. Padding does the work rather than
-   font-size, so nothing is visually enlarged — only the hit area. */
+/* ---- touch: kol control by-akod target 7a2i2i ----------------------------
+   El sizing beta3et el fine-pointer by-ma3mool 3ala el type, elly by-sab el filter chips
+   ~17px tol w el burger 32px — temsh bel cursor, s3'ira 3ala el 3oddam.
+   Et-rafa3o lel 44px floor BAS ta7et coarse pointers, fa el composition
+   beta3et el desktop by-7afaz 3ala 7ars beta3o. El padding howa elly by-sh3'al
+   el shoghl bedal ma y-koon el font-size, fa mafesh 7aga et-kabaret be noor —
+   bas el hit area. */
 @media (pointer:coarse){
   .filters button{ min-height:44px; padding-inline:1.15rem; }
   .foot-grid li a,.foot-grid .fi{ padding-block:.66rem; }
@@ -745,23 +747,23 @@ footer{ border-top:1px solid var(--line-2); padding-block:clamp(3rem,7vh,4.5rem)
   .logo{ min-height:44px; }
   .mobile-sub a{ padding-block:.66rem; }
 }
-/* shown only on mobile, so it can carry the touch size unconditionally */
+/* by-ban 3ala el mobile bas, fa by-yshel el touch size gher shart */
 .nav-burger{ width:44px; height:44px; margin-right:-8px; }
 
-/* ---- touch: nothing important may hide behind :hover --------------------
-   A hover-reveal is invisible on a touch screen, and on a portfolio the thing
-   being revealed is the project's category and the service preview — i.e. the
-   content a client is actually shopping. Given to touch devices outright. */
+/* ---- touch: mafesh 7aga mohomma testakhbi wara :hover --------------------
+   El hover-reveal by-koon gher mora3 fel shasha el touch, w fel portfolio el 7aga
+   elly by-ban howa category el project w el service preview — ya3ni el content
+   elly el client by-shri aslan. Mat-3adat lel devices el touch 3al madan. */
 @media (hover:none){
   .work-meta .cat{ opacity:1; transform:none; }
   .svc-card .svc-prev{ opacity:.4; }
   .work-card::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.09); }
 }
 
-/* ---- short landscape: the hero must not eat the screen ------------------
-   min-height:100svh is right for a portrait phone and wrong for a handset
-   turned sideways, where it pushes both CTAs past the fold and the first
-   thing a client sees is a headline with no way forward. */
+/* ---- landscape 2eesar: el hero lazm ma yakolsh el shasha ------------------
+   min-height:100svh sa7 lel mobile el wa2ef w ghalat lel handset el mat-lafef
+   ganbo, mahal by-daff CTAs el etnein 3abir el fold w awel 7aga el client
+   by-shofha howa headline men gher ma y-tanyro. */
 @media (max-height:560px) and (orientation:landscape){
   .hero{ min-height:auto; padding-block:calc(var(--nav-h) + 1.4rem) 2.6rem; }
   .hero-inner{ padding-block:0; }
@@ -772,20 +774,20 @@ footer{ border-top:1px solid var(--line-2); padding-block:clamp(3rem,7vh,4.5rem)
   .hero-visual{ opacity:.75; }
 }
 
-/* ---- very narrow: let the headline breathe ------------------------------
-   16ch plus a 2.7rem floor forces "We Create / Visuals / That / Leave /
-   a Mark." into five ragged lines at 320px. The cap comes off and the floor
-   comes down so it sets in three. */
+/* ---- day2a khales: khalli el headline yetnafas --------------------------
+   16ch + floor 2.7rem by-dasar "We Create / Visuals / That / Leave /
+   a Mark." lel khams satr ragged 3and 320px. El cap by-tnshel w el floor
+   by-nzol 3ashan y-tnass 3a sa'at talata. */
 @media (max-width:400px){
   .hero h1{ font-size:clamp(2rem,9.5vw,2.7rem); max-width:none; }
   .h-xl{ font-size:clamp(2.1rem,9vw,6.2rem); }
   .h-lg{ font-size:clamp(1.8rem,8vw,4.2rem); }
 }
 
-/* ---- very wide: the composition should scale, not just centre ----------
-   Past ~1800px a 1320px column reads as a small page on a big screen. The
-   measure widens and the display type is allowed a higher ceiling, which is
-   what keeps it feeling like a studio site rather than a boxed template. */
+/* ---- 3ared khales: el composition lazm t-et-scale, mesh bas mat-wasata ---
+   Ba3d ~1800px column 1320px by-ban page s3'era 3ala shasha kabira. El measure
+   by-it-e3rid w el display type by-et-saba7 ceiling a3la, w da elly by-khali
+   by-fdal by-hesso site studio bedal ma y-koon template mat-3ajni. */
 @media (min-width:1800px){
   :root{ --maxw:1560px; }
   .hero h1{ font-size:clamp(2.7rem,5.4vw,6.6rem); }
@@ -793,8 +795,8 @@ footer{ border-top:1px solid var(--line-2); padding-block:clamp(3rem,7vh,4.5rem)
 }
 
   /* ================================================== GALLERY SLIDER === */
-  /* Auto-playing media slider for the case study gallery. Shares the system
-     language: 5px radius, thin borders, the global easing curve, mono counter. */
+  /* Media slider auto-playing lel case study gallery. By-estakhdom el system
+     language: radius 5px, borders ra2i3a, el easing curve el 3alamiya, mono counter. */
   .gal-slider{
     position:relative; overflow:hidden; border:1px solid var(--line);
     border-radius:5px; background:var(--bg-2); touch-action:pan-y;
