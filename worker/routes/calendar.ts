@@ -13,8 +13,8 @@ const app = new Hono<AppEnv>();
 app.use('/api/*', authMiddleware);
 
 // ------------------------------------------------- GET combined view range ---
-// Internal company events + approved leave + attendance info + (per user)
-// Google events served separately via /api/integrations/google/events.
+// El internal company events + el approved leave + attendance info + (per user)
+// el Google events by-serve lewahdo 3an tareek /api/integrations/google/events.
 app.get('/api/calendar', requirePermission('calendar.view'), async (c) => {
   const q = parseQuery(
     c,
@@ -28,6 +28,12 @@ app.get('/api/calendar', requirePermission('calendar.view'), async (c) => {
   const db = serviceClient(c.env);
   const from = q.from ?? new Date(Date.now() - 7 * 86400000).toISOString();
   const to = q.to ?? new Date(Date.now() + 60 * 86400000).toISOString();
+  // bn-clamp el range 3ashan from=1970&to=9999 ma-y-3melsh unbounded seq scan
+  // fel isolate memory (el DoS el 7alal)
+  const RANGE_MS = 180 * 86400000;
+  if (Date.parse(to) - Date.parse(from) > RANGE_MS) {
+    throw Errors.badRequest('Calendar range cannot exceed 180 days.');
+  }
 
   const [events, leaves, holidays] = await Promise.all([
     db
@@ -67,7 +73,7 @@ app.get('/api/calendar', requirePermission('calendar.view'), async (c) => {
         (row.attendees ?? []).some((a) => a.user_id === auth.userId)
       );
     }
-    return true; // department visibility is narrowed by RLS for direct queries
+    return true; // el department visibility byet-narrow be RLS lel direct queries
   });
 
   return success(c, {
@@ -93,7 +99,7 @@ const eventSchema = z.object({
   reminderMinutes: z.number().int().min(0).max(10080).optional(),
 });
 
-// resolve attendee user ids + emails (input accepts profile ids)
+// resolve attendee user ids + emails (el input by-qabel profile ids)
 async function resolveAttendees(db: ReturnType<typeof serviceClient>, attendeeIds: string[]) {
   if (attendeeIds.length === 0) return [] as { id: string; email: string; full_name: string }[];
   const { data } = await db.from('profiles').select('id, email, full_name').in('id', attendeeIds);
@@ -111,7 +117,7 @@ app.post('/api/calendar/events', async (c) => {
   }
   if (body.visibility !== 'private' && !isManager) throw Errors.forbidden('Only managers can create company-wide events.');
 
-  const attendeeIds = [...new Set([...(body.attendeeIds ?? []), auth.userId])]; // organizer always attends
+  const attendeeIds = [...new Set([...(body.attendeeIds ?? []), auth.userId])]; // el organizer by7adar dayman
   const attendees = await resolveAttendees(db, attendeeIds);
   const reminderMinutes = body.reminderMinutes ?? 60;
 
@@ -140,8 +146,8 @@ app.post('/api/calendar/events', async (c) => {
     throw Errors.badRequest('Could not create event.');
   }
 
-  // insert attendees (organizer marked accepted, invited marked pending) so
-  // the reminder scheduler covers everyone including the organizer
+  // insert el attendees (el organizer marked accepted, el invited marked pending) 3ashan
+  // el reminder scheduler yeghatty el kol ma3 el organizer
   const attendeeRows = attendees.filter((a) => a.id !== auth.userId);
   if (attendees.length > 0) {
     await db.from('calendar_event_attendees').insert(
@@ -154,7 +160,7 @@ app.post('/api/calendar/events', async (c) => {
     );
   }
 
-  // notify attendees
+  // notify el attendees
   await notifyMany(
     db,
     attendeeRows.map((a) => a.id),
@@ -164,8 +170,8 @@ app.post('/api/calendar/events', async (c) => {
     '/app/calendar',
   );
 
-  // auto-push to Google Calendar for the organizer and every attendee with a
-  // connected, sync-enabled Google calendar. Google emails the invitations.
+  // auto-push lel Google Calendar lel organizer w kol attendee 3ando Google
+  // calendar connected w sync-enabled. Google howa elly by-mail el invitations.
   const emails = attendees.map((a) => a.email);
   const { data: attendeeRowsFull } = await db
     .from('calendar_event_attendees')
@@ -189,7 +195,7 @@ app.post('/api/calendar/events', async (c) => {
   ];
   if (attendeeRowsFull) {
     for (const row of attendeeRowsFull as unknown as { id: string; user_id: string }[]) {
-      if (row.user_id === auth.userId) continue; // organizer already pushed via the events row
+      if (row.user_id === auth.userId) continue; // el organizer byet-push 3an tareek el events row
       googlePushes.push(
         pushEventToGoogle(
           c.env,
@@ -275,7 +281,7 @@ app.delete('/api/calendar/events/:id', async (c) => {
   const isOwner = row.owner_id === auth.userId || row.created_by === auth.userId;
   if (row.source !== 'internal') throw Errors.badRequest('Google-sourced events are managed in Google Calendar.');
   if (!isManager && !(row.visibility === 'private' && isOwner)) throw Errors.forbidden();
-  // collect every Google mirror (event row + attendee rows) so deletion propagates
+  // by-gather kol el Google mirror (event row + attendee rows) 3ashan el deletion yet-propagate
   const pairs: { googleEventId: string; googleCalendarId: string }[] = [];
   if (row.google_event_id && row.google_calendar_id && row.owner_id) {
     pairs.push({ googleEventId: row.google_event_id, googleCalendarId: row.google_calendar_id });

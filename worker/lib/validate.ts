@@ -2,8 +2,12 @@ import type { Context } from 'hono';
 import { z } from 'zod';
 import { Errors } from './errors';
 
-/** Parse + validate a JSON body. Throws structured BAD_REQUEST errors. */
-export async function parseBody<S extends z.ZodTypeAny>(c: Context, schema: S): Promise<z.infer<S>> {
+/** By-parse + by-validate el JSON body. By-throw structured BAD_REQUEST errors.
+ *  Body size cap default 5MB — el routes el large (media/documents) by-pass el cap
+ *  el own beta3hom, bas el cap da by-mna3 memory spikes 3ala ay POST tany. */
+export async function parseBody<S extends z.ZodTypeAny>(c: Context, schema: S, maxBytes = 5 * 1024 * 1024): Promise<z.infer<S>> {
+  const len = Number(c.req.header('Content-Length') ?? '0');
+  if (len > maxBytes) throw Errors.badRequest('Request body too large.');
   let json: unknown;
   try {
     json = await c.req.json();

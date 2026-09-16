@@ -23,7 +23,7 @@ const ALLOWED_MIME = new Set([
   'video/mp4', 'video/quicktime', 'application/json',
 ]);
 
-const MAX_SIZE = 25 * 1024 * 1024; // 25 MB (matches DB constraint)
+const MAX_SIZE = 25 * 1024 * 1024; // 25 MB (matching el DB constraint)
 
 const docSelect =
   '*, owner:profiles!documents_owner_id_fkey(id, full_name), departments(id, name), projects(id, name)';
@@ -63,7 +63,7 @@ function filterByAudience(
   if (row.owner_id === auth.userId || auth.permissions.has('documents.delete')) return true;
   if (!auth.permissions.has('documents.view')) return false;
   if (row.audience === 'company') return true;
-  if (row.audience === 'department') return row.department_id !== null; // dept matching done by RLS too; worker narrows below
+  if (row.audience === 'department') return row.department_id !== null; // el dept matching byet3mel be RLS kaman; el worker by-narrow t7t
   if (row.audience === 'project') return row.project_id !== null;
   return false;
 }
@@ -84,6 +84,7 @@ app.post('/api/documents/upload', requirePermission('documents.upload'), async (
       projectId: uuidSchema.optional().nullable(),
       description: z.string().trim().max(1000).optional().nullable(),
     }),
+    40 * 1024 * 1024,
   );
   const name = sanitizeFilename(body.name);
   if (!ALLOWED_MIME.has(body.mimeType)) throw Errors.badRequest(`File type ${body.mimeType} is not allowed.`);
